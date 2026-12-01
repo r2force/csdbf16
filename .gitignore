@@ -1,0 +1,18 @@
+.idea
+/.tools/
+/.codebase-memory/
+.DS_Store
+.venv/
+reports/
+
+# Сгенерированный байткод Python
+__pycache__/
+*.pyc
+
+# Сборочные артефакты Jekyll
+_site/
+site/_site/
+site/.jekyll-cache/
+site/.sass-cache/
+site/.bundle/
+site/vendor/
