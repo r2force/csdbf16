@@ -16,3 +16,11 @@ site/.jekyll-cache/
 site/.sass-cache/
 site/.bundle/
 site/vendor/
+
+# Keep migration reports in Git; the general reports/ rule above is for local outputs
+!/migration/reports/
+!/migration/reports/**
+
+# Temporary source downloads and local AFCMS build outputs
+/migration/cache/
+/.build/
