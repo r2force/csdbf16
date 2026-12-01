@@ -112,11 +112,14 @@ jobs:
                 cat "$log_file"
                 echo '```'
               } >> "$GITHUB_STEP_SUMMARY"
-              while IFS= read -r line || [[ -n "$line" ]]; do
-                escaped="${line//'%'/'%25'}"
-                escaped="${escaped//$'\r'/'%0D'}"
-                echo "::error title=AFCMS $label::$escaped"
-              done < "$log_file"
+              message="$(python - "$log_file" <<'PY'
+          import sys
+          from pathlib import Path
+          text = Path(sys.argv[1]).read_text(errors='replace')
+          print(text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PY
+          )"
+              echo "::error title=AFCMS $label::$message"
               rm -f "$log_file"
               return "$command_status"
             fi
