@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - arena/82b2fadf-csdbf16
+    paths:
+      - .github/workflows/source-snapshot.yml
+      - migration/scripts/snapshot_source.py
+      - migration/tools/collect_ci_inputs.sh
+      - migration/tests/**
   workflow_dispatch:
     inputs:
       max_pages:
@@ -33,7 +38,7 @@ jobs:
       - name: Check out migration tools
         uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -50,6 +55,11 @@ jobs:
             --output migration/cache/source-snapshot \
             --max-pages "$MAX_PAGES" \
             --max-images "$MAX_IMAGES"
+
+      - name: Collect pinned AFCMS wheel and provided image binaries
+        if: always()
+        continue-on-error: true
+        run: bash migration/tools/collect_ci_inputs.sh migration/cache/source-snapshot
 
       - name: Add run metadata
         if: always()
