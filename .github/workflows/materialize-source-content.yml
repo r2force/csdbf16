@@ -94,10 +94,38 @@ jobs:
             --preset-root migration/cache/editorial-preset
 
       - name: Validate, check, and build with AFCMS 0.1.0
+        shell: bash
         run: |
-          .venv/bin/afcms validate
-          .venv/bin/afcms check --as-of '2026-12-01T00:00:00Z'
-          .venv/bin/afcms build --as-of '2026-12-01T00:00:00Z'
+          run_afcms() {
+            local label="$1"
+            shift
+            local log_file
+            log_file="$(mktemp)"
+            set +e
+            "$@" 2>&1 | tee "$log_file"
+            local command_status=${PIPESTATUS[0]}
+            set -e
+            if [[ "$command_status" -ne 0 ]]; then
+              {
+                echo "## AFCMS command failed: $label"
+                echo '```text'
+                cat "$log_file"
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+              while IFS= read -r line || [[ -n "$line" ]]; do
+                escaped="${line//'%'/'%25'}"
+                escaped="${escaped//$'\r'/'%0D'}"
+                echo "::error title=AFCMS $label::$escaped"
+              done < "$log_file"
+              rm -f "$log_file"
+              return "$command_status"
+            fi
+            rm -f "$log_file"
+          }
+          set -e
+          run_afcms validate .venv/bin/afcms validate
+          run_afcms check .venv/bin/afcms check --as-of '2026-12-01T00:00:00Z'
+          run_afcms build .venv/bin/afcms build --as-of '2026-12-01T00:00:00Z'
           git diff --check
 
       - name: Publish generated content on the active Arena branch
