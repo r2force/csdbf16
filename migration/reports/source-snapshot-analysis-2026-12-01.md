@@ -41,6 +41,7 @@
 ## Проверки локального анализатора
 
 - `python3 -m unittest discover -s migration/tests -v`: 9 тестов PASS (URL encoding, semantic capture, image signatures, srcset, HTTPS fallback, candidate parser, image/link HTML rewriting, empty alt without invented text, preserving unmigrated same-host PDF links).
-- Материализатор прошёл smoke run во временном каталоге на полном snapshot: 221 статей в архивном listing-порядке, 409 скачанных article-image assets, 0 нерешённых same-host body links, 14 source images без `alt`. Временный каталог удалён; сайт-репозиторий не материализован локально.
+- Материализатор прошёл smoke run во временном каталоге на полном snapshot: 221 статья в архивном listing-порядке, 409 downloaded article-image assets, одна same-host PDF-ссылка сохранена на исходном домене и внесена в audit, 14 source images без `alt`. Целевой репозиторий локально не материализован.
+- В CI run `46738475525` AFCMS `validate`, `check` и `build` завершились успешно; публикационный шаг не прошёл staged whitespace check из-за лишней пустой строки в `site.yml`. Исправление проверено в изолированном git smoke tree; повторный CI результат ожидается.
 - `python3 -m py_compile migration/scripts/snapshot_source.py migration/scripts/analyze_source_snapshot.py migration/scripts/materialize_snapshot.py`: PASS.
 - `git diff --check`: PASS.

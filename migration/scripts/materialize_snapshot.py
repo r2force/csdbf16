@@ -289,7 +289,7 @@ def materialize(snapshot: Path, site_root: Path) -> dict:
     config_path = site_root / "site.yml"
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     config.setdefault("build", {})["markdown_html"] = True
-    config_path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False) + "\n", encoding="utf-8", newline="\n")
+    config_path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8", newline="\n")
     validate_workflow = '''name: Проверка сайта\non: pull_request\n\npermissions:\n  contents: read\n\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: "3.12"\n      - name: Install the pinned AFCMS wheel\n        run: |\n          python - <<'PY'\n          from hashlib import sha256\n          from pathlib import Path\n          wheel = Path("migration/vendor/afcms-0.1.0-py3-none-any.whl")\n          expected = "53cf903fb89bfdf242e65e76e5761c7d04ba14635925084a8516f1bcf7092a22"\n          actual = sha256(wheel.read_bytes()).hexdigest()\n          if actual != expected:\n              raise SystemExit(f"AFCMS wheel SHA-256 mismatch: {actual}")\n          PY\n          python -m pip install --require-hashes -r requirements.lock\n          python -m pip install --no-deps migration/vendor/afcms-0.1.0-py3-none-any.whl\n      - run: afcms validate\n      - run: afcms check --as-of "2026-12-01T00:00:00Z"\n'''
     workflow_path = site_root / ".github" / "workflows" / "validate.yml"
     workflow_path.parent.mkdir(parents=True, exist_ok=True)

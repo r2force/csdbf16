@@ -150,7 +150,12 @@ jobs:
             migration/materialization-report.json migration/source-image-map.csv \
             migration/source-inventory.json migration/source-taxonomy.json \
             migration/url-map.csv requirements.lock schemas site.yml static tests; do
-            if [[ -e "$path" ]]; then
+            tracked="$(git ls-files -- "$path")"
+            present=""
+            if [[ -d "$path" ]]; then
+              present="$(find "$path" -type f -print -quit)"
+            fi
+            if [[ -f "$path" || -n "$tracked" || -n "$present" ]]; then
               git add -A -- "$path"
             fi
           done
