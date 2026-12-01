@@ -151,7 +151,9 @@ def transform_article_html(
         html = html.replace(token, expression)
     if "MIGRATION_AFCMS_TOKEN_" in html:
         raise ValueError(f"Unresolved Jinja token in source article {source_id}")
-    return html
+    # AFCMS 0.1.0 requires LF in tracked UTF-8 text. Normalize only line
+    # endings; article content and element ordering are otherwise retained.
+    return html.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def order_from_archive_listing(snapshot: Path, articles: list[dict]) -> tuple[list[dict], list[str]]:

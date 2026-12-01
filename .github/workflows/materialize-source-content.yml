@@ -36,12 +36,12 @@ jobs:
 
       - name: Unpack the completed CI snapshot
         run: |
-          mkdir -p migration/cache/source-snapshot
-          unzip -q migration/artifact/csdbf16.zip -d migration/cache/source-snapshot
+          mkdir -p /tmp/csdbf16-source-snapshot
+          unzip -q migration/artifact/csdbf16.zip -d /tmp/csdbf16-source-snapshot
           python - <<'PY'
           import json
           from pathlib import Path
-          summary = json.loads(Path('migration/cache/source-snapshot/summary.json').read_text())
+          summary = json.loads(Path('/tmp/csdbf16-source-snapshot/summary.json').read_text())
           media = summary.get('media_status_counts', {})
           print(f"Pages: {summary.get('pages')}; media downloads: {summary.get('media_downloaded')}; media status: {media}")
           if summary.get('pages') != 293:
@@ -52,9 +52,9 @@ jobs:
 
       - name: Install AFCMS dependencies and exact wheel
         run: |
-          python -m venv .venv
-          .venv/bin/python -m pip install --require-hashes -r migration/vendor/afcms-requirements.lock
-          .venv/bin/python - <<'PY'
+          python -m venv /tmp/csdbf16-afcms-venv
+          /tmp/csdbf16-afcms-venv/bin/python -m pip install --require-hashes -r migration/vendor/afcms-requirements.lock
+          /tmp/csdbf16-afcms-venv/bin/python - <<'PY'
           from hashlib import sha256
           from pathlib import Path
           wheel = Path('migration/vendor/afcms-0.1.0-py3-none-any.whl')
@@ -64,34 +64,34 @@ jobs:
               raise SystemExit(f'AFCMS wheel SHA-256 mismatch: {actual}')
           print(f'Wheel SHA-256 verified: {actual}')
           PY
-          .venv/bin/python -m pip install --no-deps migration/vendor/afcms-0.1.0-py3-none-any.whl
-          .venv/bin/afcms --version
+          /tmp/csdbf16-afcms-venv/bin/python -m pip install --no-deps migration/vendor/afcms-0.1.0-py3-none-any.whl
+          /tmp/csdbf16-afcms-venv/bin/afcms --version
 
       - name: Initialize editorial preset in a clean temporary root
         run: |
-          .venv/bin/afcms init-site \
-            --root migration/cache/editorial-preset \
+          /tmp/csdbf16-afcms-venv/bin/afcms init-site \
+            --root /tmp/csdbf16-editorial-preset \
             --preset editorial \
             --name 'ЦСДБ, филиал №16' \
             --base-url 'https://r2force.github.io/csdbf16' \
             --language ru \
             --timezone UTC \
             --dry-run
-          .venv/bin/afcms init-site \
-            --root migration/cache/editorial-preset \
+          /tmp/csdbf16-afcms-venv/bin/afcms init-site \
+            --root /tmp/csdbf16-editorial-preset \
             --preset editorial \
             --name 'ЦСДБ, филиал №16' \
             --base-url 'https://r2force.github.io/csdbf16' \
             --language ru \
             --timezone UTC
-          .venv/bin/afcms validate --root migration/cache/editorial-preset
+          /tmp/csdbf16-afcms-venv/bin/afcms validate --root /tmp/csdbf16-editorial-preset
 
       - name: Materialize captured articles and direct image references
         run: |
-          .venv/bin/python migration/scripts/materialize_snapshot.py \
-            --snapshot migration/cache/source-snapshot \
+          /tmp/csdbf16-afcms-venv/bin/python migration/scripts/materialize_snapshot.py \
+            --snapshot /tmp/csdbf16-source-snapshot \
             --root . \
-            --preset-root migration/cache/editorial-preset
+            --preset-root /tmp/csdbf16-editorial-preset
 
       - name: Validate, check, and build with AFCMS 0.1.0
         shell: bash
@@ -123,9 +123,9 @@ jobs:
             rm -f "$log_file"
           }
           set -e
-          run_afcms validate .venv/bin/afcms validate
-          run_afcms check .venv/bin/afcms check --as-of '2026-12-01T00:00:00Z'
-          run_afcms build .venv/bin/afcms build --as-of '2026-12-01T00:00:00Z'
+          run_afcms validate /tmp/csdbf16-afcms-venv/bin/afcms validate
+          run_afcms check /tmp/csdbf16-afcms-venv/bin/afcms check --as-of '2026-12-01T00:00:00Z'
+          run_afcms build /tmp/csdbf16-afcms-venv/bin/afcms build --as-of '2026-12-01T00:00:00Z'
           git diff --check
 
       - name: Publish generated content on the active Arena branch
