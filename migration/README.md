@@ -24,6 +24,19 @@ python3.12 migration/tools/extract_afcms_wheel_docs.py
 
 Этот скрипт сохраняет список архива в `migration/reports/wheel-files.txt`, извлекает единственный wheel lock в `migration/vendor/afcms-requirements.lock` и печатает реальные documentation/schema/example кандидаты. Документация AFCMS пока не читалась: получить wheel в этом окружении не удалось; никакой документации извне не использовали.
 
+### Snapshot через GitHub Actions
+
+Workflow [`../.github/workflows/source-snapshot.yml`](../.github/workflows/source-snapshot.yml) запускает `migration/scripts/snapshot_source.py` на GitHub-hosted Ubuntu runner. Он настроен на push в миграционную ветку и `workflow_dispatch`; настройки workflow включают ограниченный same-host crawl главной/robots/sitemap/внутренних ссылок, semantic HTML-текстовые фрагменты и ссылки на изображения, скачивание изображений, на которые реально ссылается HTML, CSV/JSON манифесты и upload как Actions artifact на 14 дней. Не загружает CSS, JS, шрифты, скриншоты и внешние страницы. Лимиты: 2500 HTML URL, 2500 image URL, 20 MiB на файл и 512 MiB суммарного media; crawler уважает robots.txt и делает паузу между запросами. Если сайт недоступен/запрещает обход или превышены лимиты, ошибки и хвост очереди останутся в summary.
+
+Чтобы получить последний run и скачать artifact после завершения workflow (нужен установленный `gh` с доступом к этому репозиторию):
+
+```bash
+gh run list --workflow source-snapshot.yml --branch arena/82b2fadf-csdbf16
+gh run download <RUN_ID> --name csdbf16-source-snapshot-<RUN_ID> --dir migration/cache/received
+```
+
+`migration/cache/` игнорируется Git; полученные материалы следует анализировать оттуда и не коммитить весь snapshot. Внутри находятся `pages.jsonl` (title, headings, paragraphs, candidate article/main fragments, canonical, links, image references), очищенные от script/style semantic body HTML под `pages/`, локальные `media/`, `media.csv` и `summary.json`. **Это сбор данных для последующего разбора, а не подтверждённый article inventory и не финальные пути контента**: сначала сверить пагинацию, категории, body selectors, дубликаты и ссылки вручную по семантическому HTML; потом исключить декоративные/неиспользуемые media и только затем перенести нужные материалы. Рабочие инструменты не изучают CSS/JS и не оценивают визуальное оформление.
+
 ### Обнаружение страниц источника
 
 ```bash

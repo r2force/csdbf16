@@ -1,0 +1,71 @@
+name: Source content snapshot
+
+on:
+  push:
+    branches:
+      - arena/82b2fadf-csdbf16
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: Maximum same-host HTML URLs to request
+        required: false
+        default: "2500"
+        type: string
+      max_images:
+        description: Maximum referenced image URLs to request
+        required: false
+        default: "2500"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-snapshot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Fetch source text and image candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out migration tools
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Crawl source and download referenced image candidates
+        env:
+          MAX_PAGES: ${{ inputs.max_pages || '2500' }}
+          MAX_IMAGES: ${{ inputs.max_images || '2500' }}
+        run: |
+          python migration/scripts/snapshot_source.py \
+            --base-url https://csdbf16.ufacsdb.ru/ \
+            --output migration/cache/source-snapshot \
+            --max-pages "$MAX_PAGES" \
+            --max-images "$MAX_IMAGES"
+
+      - name: Add run metadata
+        if: always()
+        run: |
+          mkdir -p migration/cache/source-snapshot
+          printf 'run_id=%s\nrun_number=%s\ncommit=%s\nref=%s\n' \
+            '${{ github.run_id }}' '${{ github.run_number }}' \
+            '${{ github.sha }}' '${{ github.ref }}' \
+            > migration/cache/source-snapshot/github-run.txt
+
+      - name: Upload source snapshot artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: csdbf16-source-snapshot-${{ github.run_id }}
+          path: migration/cache/source-snapshot/
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 14
