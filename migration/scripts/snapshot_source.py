@@ -120,7 +120,10 @@ def normalize(url: str, base: str, same_host: bool = True) -> str | None:
     query = [(key, value) for key, value in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
              if key.lower() not in tracking and not key.lower().startswith("utm_")]
     clean_query = urllib.parse.urlencode(query, doseq=True)
-    return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc, parts.path or "/", clean_query, ""))
+    # urllib.request rejects non-ASCII URL components unless they are percent-encoded.
+    encoded_path = urllib.parse.quote(parts.path or "/", safe="/:@!$&'()*+,;=-._~%")
+    encoded_query = urllib.parse.quote(clean_query, safe="=&?/:@!$'()*+,;-._~%")
+    return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc, encoded_path, encoded_query, ""))
 
 
 def srcset_urls(value: str) -> list[str]:
