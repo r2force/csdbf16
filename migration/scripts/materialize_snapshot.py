@@ -132,16 +132,29 @@ def transform_article_html(
                     f"{{{{ asset_url({jinja_string(image_targets[image_url])}) }}}}",
                 )
             else:
+                absolute_reference = normalize(raw, source_url, same_host=False)
+                source_host = urlsplit(source_url).hostname
+                same_source_host = bool(
+                    absolute_reference
+                    and urlsplit(absolute_reference).hostname == source_host
+                )
                 page_url = normalize(raw, source_url, same_host=True)
                 if page_url:
+                    path = urlsplit(page_url).path.lower().rstrip("/")
                     match = ARTICLE_PATH.search(urlsplit(page_url).path)
                     if match and match.group(1) in article_ids_by_source_id:
                         page_id = article_ids_by_source_id[match.group(1)]
                         node.attrs["href"] = jinja_token(token_map, f"{{{{ url_for({jinja_string(page_id)}) }}}}")
-                    elif "/novosti" in urlsplit(page_url).path.lower():
+                    elif path in {"/novosti", "/index.php/novosti"}:
                         node.attrs["href"] = jinja_token(token_map, f"{{{{ url_for({jinja_string(news_id)}) }}}}")
                     else:
+                        node.attrs["href"] = page_url
                         unresolved_links.append({"source_id": source_id, "source_url": source_url, "href": raw, "normalized_url": page_url})
+                elif same_source_host and absolute_reference:
+                    # Non-page targets such as PDFs are intentionally not
+                    # downloaded; keep the original destination on the source.
+                    node.attrs["href"] = absolute_reference
+                    unresolved_links.append({"source_id": source_id, "source_url": source_url, "href": raw, "normalized_url": absolute_reference})
 
     visit(root)
     html = serialize(root)

@@ -30,6 +30,24 @@ class MaterializeSnapshotTests(unittest.TestCase):
         )
         self.assertIn('alt=""', result)
 
+    def test_unmigrated_same_host_file_link_is_preserved_as_absolute_source_url(self):
+        parser = materializer.TreeParser()
+        parser.feed('<div class="item-page"><a href="/../images/old.pdf">Документ</a></div>')
+        container = next(node for node in materializer.walk(parser.root) if node.attrs.get("class") == "item-page")
+        unresolved: list[dict] = []
+        result = materializer.transform_article_html(
+            container,
+            source_url="https://csdbf16.ufacsdb.ru/index.php/novosti/57-example",
+            source_id="57",
+            image_targets={},
+            article_ids_by_source_id={},
+            news_id="news-index",
+            token_map={},
+            unresolved_links=unresolved,
+        )
+        self.assertIn('href="https://csdbf16.ufacsdb.ru/images/old.pdf"', result)
+        self.assertEqual(unresolved[0]["normalized_url"], "https://csdbf16.ufacsdb.ru/images/old.pdf")
+
     def test_article_html_localizes_images_and_migrated_article_links(self):
         parser = materializer.TreeParser()
         parser.feed(

@@ -28,7 +28,7 @@
 ## Материализация в AFCMS
 
 - Проверенный wheel AFCMS 0.1.0 лежит в `migration/vendor/`; его закреплённый SHA-256 проверяется при установке.
-- `migration/scripts/materialize_snapshot.py` и workflow `.github/workflows/materialize-source-content.yml` готовят AFCMS editorial preset во временном каталоге средствами wheel, сохраняют существующие `AGENTS.md` и `.gitignore`, заменяют только демонстрационные content/data, создают статьи/изображения, url map и source inventories.
+- `migration/scripts/materialize_snapshot.py` и workflow `.github/workflows/materialize-source-content.yml` готовят AFCMS editorial preset во временном каталоге средствами wheel, сохраняют существующие `AGENTS.md` и `.gitignore`, заменяют только демонстрационные content/data, создают статьи/изображения, url map и source inventories. Одна ссылка на непереносимый PDF в статье (source `/../images/23.12.2015/01.pdf`) оставлена абсолютной на исходный домен и зафиксирована в link audit.
 - Перед публикацией workflow запускает `afcms validate`, `afcms check` и `afcms build` на Python 3.12. Результат автоматического materialization workflow пока не подтверждён.
 
 ## Ограничения и дальнейшая передача
@@ -40,7 +40,7 @@
 
 ## Проверки локального анализатора
 
-- `python3 -m unittest discover -s migration/tests -v`: 8 тестов PASS (URL encoding, semantic capture, image signatures, srcset, HTTPS fallback, candidate parser, image/link HTML rewriting, no invented image alt text).
+- `python3 -m unittest discover -s migration/tests -v`: 9 тестов PASS (URL encoding, semantic capture, image signatures, srcset, HTTPS fallback, candidate parser, image/link HTML rewriting, empty alt without invented text, preserving unmigrated same-host PDF links).
 - Материализатор прошёл smoke run во временном каталоге на полном snapshot: 221 статей в архивном listing-порядке, 409 скачанных article-image assets, 0 нерешённых same-host body links, 14 source images без `alt`. Временный каталог удалён; сайт-репозиторий не материализован локально.
 - `python3 -m py_compile migration/scripts/snapshot_source.py migration/scripts/analyze_source_snapshot.py migration/scripts/materialize_snapshot.py`: PASS.
 - `git diff --check`: PASS.
