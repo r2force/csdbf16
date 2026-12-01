@@ -116,7 +116,11 @@ def normalize(url: str, base: str, same_host: bool = True) -> str | None:
         return None
     if same_host and parts.path.lower().endswith(NON_PAGE_SUFFIXES):
         return None
-    return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc, parts.path or "/", parts.query, ""))
+    tracking = {"fbclid", "gclid", "dclid", "msclkid", "mc_cid", "mc_eid", "_ga", "phpsessid", "sessionid", "sid"}
+    query = [(key, value) for key, value in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+             if key.lower() not in tracking and not key.lower().startswith("utm_")]
+    clean_query = urllib.parse.urlencode(query, doseq=True)
+    return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc, parts.path or "/", clean_query, ""))
 
 
 def srcset_urls(value: str) -> list[str]:
@@ -130,7 +134,12 @@ def srcset_urls(value: str) -> list[str]:
 
 def get(url: str, timeout: float, max_bytes: int) -> tuple[int, dict[str, str], bytes, str]:
     request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,image/*,*/*;q=0.5"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    try:
+        response = urllib.request.urlopen(request, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        # Keep ordinary 4xx/5xx responses in the inventory, not as transport failures.
+        response = exc
+    with response:
         final = response.geturl()
         headers = {k.lower(): v for k, v in response.headers.items()}
         length = headers.get("content-length", "")
@@ -230,13 +239,20 @@ def main() -> int:
     pending = list(dict.fromkeys(queue))
     visited: set[str] = set()
     records: list[dict] = []
+    pages_path = output / "pages.jsonl"
+    pages_stream = pages_path.open("w", encoding="utf-8", newline="\n")
+    def append_page(record: dict) -> None:
+        records.append(record)
+        pages_stream.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+        pages_stream.flush()
     media_refs: dict[str, list[dict]] = {}
+    consecutive_page_network_errors = 0
     while pending and len(visited) < args.max_pages:
         page_url = pending.pop(0)
         if page_url in visited: continue
         visited.add(page_url)
         if not robots.can_fetch(UA, page_url):
-            records.append({"source_url": page_url, "http_status": None, "extraction_status": "blocked-by-robots"})
+            append_page({"source_url": page_url, "http_status": None, "extraction_status": "blocked-by-robots"})
             continue
         try:
             status, headers, raw, final = get(page_url, args.timeout, args.max_html_bytes)
@@ -244,7 +260,8 @@ def main() -> int:
                 raise ValueError(f"cross-host page redirect: {final}")
             ctype = headers.get("content-type", "")
             if "html" not in ctype.lower() and not raw.lstrip().lower().startswith((b"<!doctype html", b"<html")):
-                records.append({"source_url": page_url, "final_url": final, "http_status": status, "content_type": ctype, "extraction_status": "not-html"})
+                consecutive_page_network_errors = 0
+                append_page({"source_url": page_url, "final_url": final, "http_status": status, "content_type": ctype, "extraction_status": "not-html"})
                 continue
             charset_match = re.search(r"charset=([\w.-]+)", ctype, re.I)
             encoding = charset_match.group(1) if charset_match else "utf-8"
@@ -302,7 +319,8 @@ def main() -> int:
             internal_links = list(dict.fromkeys(a["url"] for a in anchors))
             for link in internal_links:
                 if link not in visited and link not in pending: pending.append(link)
-            records.append({
+            consecutive_page_network_errors = 0
+            append_page({
                 "source_url": page_url, "canonical_url": canonical or page_url, "final_url": final,
                 "http_status": status, "content_type": ctype, "charset": encoding, "title": title,
                 "meta": meta, "headings": headings, "paragraphs": [text_of(n) for n in nodes if n.tag == "p" and text_of(n)],
@@ -311,18 +329,31 @@ def main() -> int:
                 "extraction_status": "html-captured-semantic-only-css-js-not-fetched",
             })
         except (urllib.error.URLError, TimeoutError, ValueError, OSError, UnicodeError) as exc:
-            records.append({"source_url": page_url, "extraction_status": "fetch-error", "error": str(exc)})
+            append_page({"source_url": page_url, "extraction_status": "fetch-error", "error": str(exc)})
             report["errors"].append({"url": page_url, "stage": "page", "error": str(exc)})
+            if isinstance(exc, (urllib.error.URLError, TimeoutError)):
+                consecutive_page_network_errors += 1
+                if consecutive_page_network_errors >= 5:
+                    report["early_stop_reason"] = "five consecutive page network failures"
+                    print("Stopping page crawl after five consecutive network failures", flush=True)
+                    break
+            else:
+                consecutive_page_network_errors = 0
+        if len(visited) == 1 or len(visited) % 25 == 0:
+            print(f"Page crawl progress: {len(visited)} attempted, {len(records)} recorded, {len(pending)} queued", flush=True)
         time.sleep(args.delay)
-
-    with (output / "pages.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
-        for record in records:
-            stream.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+    pages_stream.close()
 
     media_rows = []
+    media_csv_path = output / "media.csv"
+    media_fields = ["source_url", "referenced_by", "source_pages", "alt_texts", "http_status", "final_url", "content_type", "format", "size_bytes", "sha256", "artifact_path", "status", "error"]
+    media_stream = media_csv_path.open("w", encoding="utf-8", newline="")
+    media_writer = csv.DictWriter(media_stream, fieldnames=media_fields, lineterminator="\n")
+    media_writer.writeheader()
+    consecutive_media_network_errors = 0
     total_media_bytes = 0
     for index, (image_url, refs) in enumerate(media_refs.items()):
-        result = {"source_url": image_url, "referenced_by": len(refs), "source_pages": ";".join(sorted({r["source_page"] for r in refs})), "alt_texts": " | ".join(dict.fromkeys(r["alt"] for r in refs if r.get("alt"))), "http_status": "", "final_url": "", "content_type": "", "format": "", "size_bytes": "", "sha256": "", "artifact_path": "", "status": "not-downloaded"}
+        result = {"source_url": image_url, "referenced_by": len(refs), "source_pages": ";".join(sorted({r["source_page"] for r in refs})), "alt_texts": " | ".join(dict.fromkeys(r["alt"] for r in refs if r.get("alt"))), "http_status": "", "final_url": "", "content_type": "", "format": "", "size_bytes": "", "sha256": "", "artifact_path": "", "status": "not-downloaded", "error": ""}
         report["media_references"] += 1
         if index >= args.max_images:
             result["status"] = "skipped-image-count-limit"
@@ -331,9 +362,12 @@ def main() -> int:
         else:
             try:
                 status, headers, data, final = get(image_url, args.timeout, args.max_image_bytes)
+                consecutive_media_network_errors = 0
                 ok, fmt = sniff_image(data, headers.get("content-type", ""))
                 result.update({"http_status": status, "final_url": final, "content_type": headers.get("content-type", ""), "format": fmt, "size_bytes": len(data)})
-                if not ok:
+                if status < 200 or status >= 300:
+                    result["status"] = f"http-{status}"
+                elif not ok:
                     result["status"] = "rejected-not-an-image"
                 elif urllib.parse.urlsplit(final).scheme not in {"http", "https"}:
                     result["status"] = "rejected-unsafe-redirect"
@@ -355,12 +389,23 @@ def main() -> int:
                 result["status"] = "download-error"
                 result["error"] = str(exc)
                 report["errors"].append({"url": image_url, "stage": "media", "error": str(exc)})
+                if isinstance(exc, (urllib.error.URLError, TimeoutError)):
+                    consecutive_media_network_errors += 1
+                    if consecutive_media_network_errors >= 5:
+                        result["status"] = "download-error-network-stopped"
+                        media_rows.append(result)
+                        media_writer.writerow(result)
+                        media_stream.flush()
+                        report["early_stop_reason"] = "five consecutive media network failures"
+                        print("Stopping media download after five consecutive network failures", flush=True)
+                        break
         media_rows.append(result)
+        media_writer.writerow(result)
+        media_stream.flush()
+        if index == 0 or (index + 1) % 25 == 0:
+            print(f"Media progress: {index + 1}/{len(media_refs)} URLs, {report['media_downloaded']} downloaded, {total_media_bytes} bytes", flush=True)
         time.sleep(args.delay)
-    with (output / "media.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(media_rows[0]) if media_rows else ["source_url", "status"], lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(media_rows)
+    media_stream.close()
     report["pages"] = len(records)
     report["unique_source_urls_attempted"] = len(visited)
     report["urls_remaining_at_page_limit"] = len(pending)
