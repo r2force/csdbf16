@@ -158,6 +158,17 @@ def parse_srcset(value: str, page_url: str) -> list[str]:
     return [u for raw in srcset_urls(value) if (u := normalize(raw, page_url, same_host=False))]
 
 
+def get_image(url: str, timeout: float, max_bytes: int) -> tuple[int, dict[str, str], bytes, str]:
+    try:
+        return get(url, timeout, max_bytes)
+    except (urllib.error.URLError, TimeoutError):
+        original = urllib.parse.urlsplit(url)
+        if original.scheme.lower() != "http":
+            raise
+        secure_url = urllib.parse.urlunsplit(("https", original.netloc, original.path, original.query, ""))
+        return get(secure_url, timeout, max_bytes)
+
+
 def sniff_image(data: bytes, content_type: str) -> tuple[bool, str]:
     if data.startswith(b"\xff\xd8\xff"): return True, "JPEG"
     if data.startswith(b"\x89PNG\r\n\x1a\n"): return True, "PNG"
@@ -353,19 +364,26 @@ def main() -> int:
     media_stream = media_csv_path.open("w", encoding="utf-8", newline="")
     media_writer = csv.DictWriter(media_stream, fieldnames=media_fields, lineterminator="\n")
     media_writer.writeheader()
-    consecutive_media_network_errors = 0
+    media_failures_by_host: dict[str, int] = {}
+    unavailable_media_hosts: set[str] = set()
     total_media_bytes = 0
+    report["media_references"] = len(media_refs)
+    report["media_attempted"] = 0
     for index, (image_url, refs) in enumerate(media_refs.items()):
+        host = (urllib.parse.urlsplit(image_url).hostname or "").lower()
         result = {"source_url": image_url, "referenced_by": len(refs), "source_pages": ";".join(sorted({r["source_page"] for r in refs})), "alt_texts": " | ".join(dict.fromkeys(r["alt"] for r in refs if r.get("alt"))), "http_status": "", "final_url": "", "content_type": "", "format": "", "size_bytes": "", "sha256": "", "artifact_path": "", "status": "not-downloaded", "error": ""}
-        report["media_references"] += 1
         if index >= args.max_images:
             result["status"] = "skipped-image-count-limit"
         elif total_media_bytes >= args.max_total_media_bytes:
             result["status"] = "skipped-total-size-limit"
+        elif host in unavailable_media_hosts:
+            result["status"] = "skipped-host-after-consecutive-network-failures"
         else:
             try:
-                status, headers, data, final = get(image_url, args.timeout, args.max_image_bytes)
-                consecutive_media_network_errors = 0
+                report["media_attempted"] += 1
+                media_timeout = min(args.timeout, 10.0)
+                status, headers, data, final = get_image(image_url, media_timeout, args.max_image_bytes)
+                media_failures_by_host[host] = 0
                 ok, fmt = sniff_image(data, headers.get("content-type", ""))
                 result.update({"http_status": status, "final_url": final, "content_type": headers.get("content-type", ""), "format": fmt, "size_bytes": len(data)})
                 if status < 200 or status >= 300:
@@ -393,22 +411,20 @@ def main() -> int:
                 result["error"] = str(exc)
                 report["errors"].append({"url": image_url, "stage": "media", "error": str(exc)})
                 if isinstance(exc, (urllib.error.URLError, TimeoutError)):
-                    consecutive_media_network_errors += 1
-                    if consecutive_media_network_errors >= 5:
-                        result["status"] = "download-error-network-stopped"
-                        media_rows.append(result)
-                        media_writer.writerow(result)
-                        media_stream.flush()
-                        report["early_stop_reason"] = "five consecutive media network failures"
-                        print("Stopping media download after five consecutive network failures", flush=True)
-                        break
+                    media_failures_by_host[host] = media_failures_by_host.get(host, 0) + 1
+                    if media_failures_by_host[host] >= 5:
+                        unavailable_media_hosts.add(host)
+                        result["status"] = "download-error-host-circuit-opened"
+                        print(f"Skipping remaining media URLs for {host} after five network failures", flush=True)
         media_rows.append(result)
         media_writer.writerow(result)
         media_stream.flush()
         if index == 0 or (index + 1) % 25 == 0:
             print(f"Media progress: {index + 1}/{len(media_refs)} URLs, {report['media_downloaded']} downloaded, {total_media_bytes} bytes", flush=True)
-        time.sleep(args.delay)
+        if result["status"] != "skipped-host-after-consecutive-network-failures":
+            time.sleep(args.delay)
     media_stream.close()
+    report["media_hosts_circuit_opened"] = sorted(unavailable_media_hosts)
     report["pages"] = len(records)
     report["unique_source_urls_attempted"] = len(visited)
     report["urls_remaining_at_page_limit"] = len(pending)

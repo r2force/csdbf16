@@ -4,6 +4,8 @@ import importlib.util
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+import urllib.error
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/snapshot_source.py"
 SPEC = importlib.util.spec_from_file_location("snapshot_source", SCRIPT)
@@ -35,6 +37,13 @@ class SnapshotSourceTests(unittest.TestCase):
 
     def test_srcset_retains_all_candidate_urls(self):
         self.assertEqual(snapshot.srcset_urls("small.jpg 320w, large.jpg 1280w"), ["small.jpg", "large.jpg"])
+
+    def test_http_image_fetch_falls_back_to_https(self):
+        response = (200, {"content-type": "image/jpeg"}, b"image", "https://images.example/p.jpg")
+        with patch.object(snapshot, "get", side_effect=[urllib.error.URLError("timeout"), response]) as mocked:
+            self.assertEqual(snapshot.get_image("http://images.example/p.jpg", 3, 1024), response)
+        self.assertEqual(mocked.call_args_list[0].args[0], "http://images.example/p.jpg")
+        self.assertEqual(mocked.call_args_list[1].args[0], "https://images.example/p.jpg")
 
     def test_image_signatures_are_verified(self):
         self.assertEqual(snapshot.sniff_image(b"\x89PNG\r\n\x1a\nrest", "text/plain"), (True, "PNG"))
