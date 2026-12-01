@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/materialize_snapshot.py"
+SPEC = importlib.util.spec_from_file_location("materialize_snapshot", SCRIPT)
+assert SPEC and SPEC.loader
+materializer = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = materializer
+SPEC.loader.exec_module(materializer)
+
+
+class MaterializeSnapshotTests(unittest.TestCase):
+    def test_article_html_does_not_invent_missing_image_alt_text(self):
+        parser = materializer.TreeParser()
+        parser.feed('<div class="item-page"><img src="/images/photo.jpg"></div>')
+        container = next(node for node in materializer.walk(parser.root) if node.attrs.get("class") == "item-page")
+        result = materializer.transform_article_html(
+            container,
+            source_url="https://csdbf16.ufacsdb.ru/index.php/novosti/123-current",
+            source_id="123",
+            image_targets={"https://csdbf16.ufacsdb.ru/images/photo.jpg": "images/articles/news/article-123-01.jpg"},
+            article_ids_by_source_id={},
+            news_id="news-index",
+            token_map={},
+            unresolved_links=[],
+        )
+        self.assertIn('alt=""', result)
+
+    def test_article_html_localizes_images_and_migrated_article_links(self):
+        parser = materializer.TreeParser()
+        parser.feed(
+            '<div class="item-page"><h2>Заголовок</h2><p>Текст '
+            '<a href="/index.php/novosti/124-example">другая статья</a></p>'
+            '<img src="/images/photo.jpg" alt="Подпись">'
+            '<div id="jb-sn"><a href="https://spam.example/">Вставка</a></div>'
+            '<ul class="pagenav"><li>Следующая</li></ul></div>'
+        )
+        container = next(node for node in materializer.walk(parser.root) if node.attrs.get("class") == "item-page")
+        tokens: dict[str, str] = {}
+        unresolved: list[dict] = []
+        result = materializer.transform_article_html(
+            container,
+            source_url="https://csdbf16.ufacsdb.ru/index.php/novosti/123-current",
+            source_id="123",
+            image_targets={"https://csdbf16.ufacsdb.ru/images/photo.jpg": "images/articles/news/article-123-01.jpg"},
+            article_ids_by_source_id={"124": "article-124"},
+            news_id="news-index",
+            token_map=tokens,
+            unresolved_links=unresolved,
+        )
+        self.assertIn('src="{{ asset_url(\'images/articles/news/article-123-01.jpg\') }}"', result)
+        self.assertIn('href="{{ url_for(\'article-124\') }}"', result)
+        self.assertIn('alt="Подпись"', result)
+        self.assertNotIn("Заголовок", result)
+        self.assertNotIn("Вставка", result)
+        self.assertNotIn("Следующая", result)
+        self.assertEqual(unresolved, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

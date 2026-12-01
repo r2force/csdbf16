@@ -1,41 +1,46 @@
 # Анализ source snapshot — 2026-12-01 UTC
 
-## Источник и воспроизводимость
+## Источник и run
 
 - Источник: `https://csdbf16.ufacsdb.ru/`.
-- Успешный GitHub Actions run: [`46702249175`](https://github.com/r2force/csdbf16/actions/runs/46702249175), commit сканера `763e9ba42718f6c1b14c1328693bd9dd5d2fe474`; snapshot завершён 2026-12-01 17:34:56 UTC.
-- Ветка после успешного run: `arena/82b2fadf-csdbf16`, handoff commit `20d3fdd`; ZIP `migration/artifact/csdbf16.zip`, 27,248,049 bytes, SHA-256 `d29fe3cddc4a87ca171d77e645c34fbefc2a7c8c353bf3584025c763d8c69b9e`. ZIP проверен через `unzip -t`; извлечён локально в игнорируемый `migration/cache/source-snapshot/`.
-- Actions artifact: `csdbf16-source-snapshot-46702249175`, 27,259,936 bytes, SHA-256 `37383bcec23a1c58594b8334555753949f0e0ff94fe0e0e48ad850400006836f`, срок хранения до 2026-12-15 17:34:58 UTC.
-- Выполненный анализ: `python3 migration/scripts/analyze_source_snapshot.py`. Воспроизводимые результаты-кандидаты: [`source-article-candidates-2026-12-01.csv`](source-article-candidates-2026-12-01.csv), [`source-image-candidates-2026-12-01.csv`](source-image-candidates-2026-12-01.csv); JSONL-кандидаты и исходные семантические HTML находятся в локальном ignored cache.
+- Обновлённый GitHub Actions run [`46706364073`](https://github.com/r2force/csdbf16/actions/runs/46706364073) успешно завершился 2026-12-01 19:12 UTC; сканер взят из commit `5dc298c`.
+- Handoff commit: `4e3fd53`; ZIP `migration/artifact/csdbf16.zip` загружен с ветки, проверен через `unzip -t` и распакован в игнорируемый `migration/cache/source-snapshot/`.
+- Анализ запускается командой `python3 migration/scripts/analyze_source_snapshot.py`. Review-only таблицы: [`source-article-candidates-2026-12-01.csv`](source-article-candidates-2026-12-01.csv) и [`source-image-candidates-2026-12-01.csv`](source-image-candidates-2026-12-01.csv). Исходные semantic HTML и media находятся в ignored cache.
 
-## Что подтверждено snapshot-ом
+## Страницы и текстовые кандидаты
 
-- Обработано 293 внутренних URL: 291 ответ HTTP 200 и два HTTP 404; sitemap не обнаружен; очередь внутренних URL не осталась незавершённой из-за page limit.
-- 221 уникальный кандидат страницы статьи по URL-шаблону `/novosti/<numeric-id>-…`; все 221 страницы ответили HTTP 200 и содержат семантический контейнер Joomla `.item-page`.
-- Кандидатные исходные ID: 26–276; внутри диапазона отсутствуют 30 числовых ID. Это не доказывает, что именно эти статьи были опубликованы или должны быть восстановлены.
-- Извлечено 198,640 символов текста в 221 кандидате (148–2,365 символов на запись); в 211 статьях присутствует от одной до пяти уникальных ссылок на изображения непосредственно внутри `.item-page`.
-- В выборке есть 46 URL страниц списка/пагинации `/novosti`. Это подтверждает, что пагинация обходилась, но само по себе не доказывает полноту архива, отсутствие скрытых/снятых публикаций или полноту всех категорий.
-- Структурный селектор `.item-page` подтверждён на сохранённых семантических HTML. Генератор исключает из подсчёта текста вложенные `#jb-sn` (посторонние вставки в исходном HTML) и `.pagenav` (ссылки «назад/вперёд»); исходный semantic HTML при этом сохранён без преобразования в `pages/`.
-- Зафиксированные пункты верхнего Joomla-меню содержат «Новости», «Информация о работе» с вложенными пунктами, «Павлов родник», «Контакты» и «Коллегам». Это только меню-ориентир, не утверждённое полное дерево категорий или доказательство назначений статей по category ID.
+- Обработано 293 внутренних URL: 291 ответ HTTP 200, два HTTP 404; sitemap не обнаружен; очередь не обрезана page limit.
+- 221 уникальная доступная статья-кандидат по URL `/novosti/<numeric-id>-…`; у всех 221 HTTP 200 и обнаружен Joomla-контейнер `.item-page`.
+- Наблюдаемые ID: 26–276; между ними 30 числовых пропусков. Пропуски не доказывают, что соответствующие статьи были опубликованы или должны быть восстановлены.
+- Извлечено 198,640 символов текста (148–2,365 на статью). Контентный HTML сохраняется, включая абзацы, таблицы, списки, ссылки и размещение иллюстраций.
+- Обнаружено 46 URL страницы/пагинации `/novosti`; их ссылки покрывают все 221 найденные article URL. Порядок исходного архива начинается с ID 276 и убывает, с пробелами по реально встреченным URL; materializer сортирует список по внутренним ссылкам страниц пагинации, не по предположительным датам.
+- В меню наблюдается раздел «Новости», а также «Информация о работе» с вложенными пунктами, «Павлов родник», «Контакты» и «Коллегам». Это наблюдаемое меню, но не полная выгрузка CMS taxonomy/category IDs.
+- На article страницах нет проверенных публикационных дат и source category IDs. В переносимых статьях date намеренно не создаётся; для taxonomy сохраняется только раздел «Новости», а исходные category IDs остаются пустыми/неизвестными.
+- В article body исключаются только первый заголовок `<h2>` (он переносится в Front Matter), видимые в HTML внедрённые `#jb-sn` рекламные вставки и `.pagenav` ссылки навигации. У 14 изображений исходный HTML не имеет атрибута `alt`; материализатор добавляет пустой `alt`, не придумывая описания. Полный вывод/обоснование записываются в `migration/materialization-report.json`.
 
-## Изображения: ссылки, загрузка, локальные входы
+## Изображения и входные файлы
 
-- Внутри 221 article-контейнера найдено 409 различных image URL, относящихся к 211 статьям. В `source-image-candidates-2026-12-01.csv` каждый URL связан с ID/заголовком/страницей статьи и результатом поиска в бинарных `provided-images/` из CI.
-- Текущий snapshot скачал 40 media-файлов всего; это включает изображения вне статей (логотипы/общие модули). Среди файлов, совпадающих со ссылками внутри article-контейнеров, скачано 26, ещё 4 завершились timeout, 1 — сеть остановлена старым общим circuit breaker. Остальные article-image URL не были попытаны в этом run: старый crawler прекращал весь media-проход после пяти последовательных сетевых ошибок.
-- В CSV для 15 ссылок найден путь, совпадающий с путём в предоставленном наборе; ещё для 5 найден единственный файл с тем же basename. Эти 20 совпадений — только кандидаты; ни одно не подтверждено SHA-256 исходного скачанного файла в этом snapshot. Для остальных 389 ссылок не найдено соответствия по относительному пути или basename. Никакие изображения в `assets/images/` не копировались.
-- CI успешно выполнил `git lfs pull`: все 156 image-candidate файлов предоставленного каталога включены в `provided-images/` (24,782,283 bytes), ноль LFS pointers без бинарного содержимого. Каталог `migration/images/` остаётся нетронутым.
-- Установленный в artifact AFCMS wheel имеет ожидаемый SHA-256 `53cf903fb89bfdf242e65e76e5761c7d04ba14635925084a8516f1bcf7092a22`; wheel получен/проверен CI, копия лежит в `migration/vendor/`.
+- Внутри article-контейнеров обнаружено 409 уникальных URL для 211 статей; все 409 соответствующих URL скачаны CI с успешным image-format sniffing. В CI всего скачано 473 из 474 уникальных media URL; единственный HTTP 404 — общий ресурс `/images/noConflict.jpg` на странице «Контакты», не article image.
+- Ссылки на изображения в контенте будут переноситься из файлов именно с этих исходных URL. В `migration/source-image-map.csv` сохраняются URL, статья и новый путь. Скачанные файлы хранятся в `migration/cache/source-snapshot/media/`.
+- CI успешно получил все 156 предоставленных image binaries (`24,782,283` bytes; LFS pointers без бинарного содержимого: 0). `migration/images/` не изменён.
+- По отдельному указанию владельца сопоставление/checksum reconciliation с `migration/images/` на этом этапе **не выполняется**; его должен сделать следующий аудитор. Наш materializer использует прямые downloads по реально встроенным в article URL и не объявляет совпадение с предоставленным набором.
 
-## Неопределённость и следующий шаг
+## Материализация в AFCMS
 
-1. Это crawl текущих доступных внутренних URL, а не доказанный экспорт всего исторического сайта: sitemap отсутствует; числовые пропуски ID не означают отсутствующие статьи; две 404 требуют записи/разбора URL.
-2. Нужно повторить media crawl с HTTPS fallback для старых HTTP-ссылок и circuit breaker **по отдельному хосту**, а не остановкой всего обхода. После обновления сравнить все 409 article-image URL с фактически скачанными файлами и проверить SHA-256-кандидаты против всех 156 предоставленных бинарных файлов.
-3. Для категорий нужно извлечь и сверить Joomla menu/category breadcrumb/section membership, а не переносить статьи только по URL-префиксу. Не назначать отсутствующие category ID и даты.
-4. Только после верификации полного списка страниц, текстового корпуса и каждой связи изображения завершать `migration/source-inventory.*`, taxonomy и URL map, затем конвертацию в контент AFCMS.
-5. Несмотря на проверенный wheel и его внутренние документы, AFCMS build/validate и инициализация preset ещё не выполнены в локальном окружении (Python 3.11 ниже требования 3.12). Статьи, категории и картинки в опубликованные AFCMS-пути пока не перенесены.
+- Проверенный wheel AFCMS 0.1.0 лежит в `migration/vendor/`; его закреплённый SHA-256 проверяется при установке.
+- `migration/scripts/materialize_snapshot.py` и workflow `.github/workflows/materialize-source-content.yml` готовят AFCMS editorial preset во временном каталоге средствами wheel, сохраняют существующие `AGENTS.md` и `.gitignore`, заменяют только демонстрационные content/data, создают статьи/изображения, url map и source inventories.
+- Перед публикацией workflow запускает `afcms validate`, `afcms check` и `afcms build` на Python 3.12. Результат автоматического materialization workflow пока не подтверждён.
 
-## Проверки
+## Ограничения и дальнейшая передача
 
-- `python3 -m unittest discover -s migration/tests -v`: 5 тестов PASS (Cyrillic URL encoding, semantic capture, signatures, srcset и article-container extraction).
-- `python3 -m py_compile migration/scripts/snapshot_source.py migration/scripts/analyze_source_snapshot.py`: PASS.
+1. Snapshot покрывает опубликованные/доступные по текущим внутренним ссылкам страницы; он не доказывает полноту исторических, удалённых или неопубликованных материалов.
+2. Два 404 URL (`/index.php/about-hot-explorer/extensions/hot-full-carousel` и `/index.php/contact`) — не article pages по текущей выборке; оставлены для последующего URL review.
+3. После CI материализации проверить список сгенерированных страниц и image references, затем передать `migration/source-image-map.csv` следующему агенту для checksum/duplicate audit предоставленного набора. До этой сверки скачанные исходные URL-картинки сохраняются отдельно.
+4. Кандидатные исходные source IDs, section «Новости» и category hierarchy — не эквивалент полного CMS category export. Полная проверка остальных разделов и страниц остаётся открытой.
+
+## Проверки локального анализатора
+
+- `python3 -m unittest discover -s migration/tests -v`: 8 тестов PASS (URL encoding, semantic capture, image signatures, srcset, HTTPS fallback, candidate parser, image/link HTML rewriting, no invented image alt text).
+- Материализатор прошёл smoke run во временном каталоге на полном snapshot: 221 статей в архивном listing-порядке, 409 скачанных article-image assets, 0 нерешённых same-host body links, 14 source images без `alt`. Временный каталог удалён; сайт-репозиторий не материализован локально.
+- `python3 -m py_compile migration/scripts/snapshot_source.py migration/scripts/analyze_source_snapshot.py migration/scripts/materialize_snapshot.py`: PASS.
 - `git diff --check`: PASS.

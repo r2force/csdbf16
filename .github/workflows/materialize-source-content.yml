@@ -1,0 +1,129 @@
+name: Materialize captured source content
+
+on:
+  push:
+    branches:
+      - arena/82b2fadf-csdbf16
+    paths:
+      - .github/workflows/materialize-source-content.yml
+      - migration/scripts/materialize_snapshot.py
+      - migration/scripts/analyze_source_snapshot.py
+      - migration/tests/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: materialize-source-content-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  materialize:
+    name: Generate and validate AFCMS content
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out migration branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unpack the completed CI snapshot
+        run: |
+          mkdir -p migration/cache/source-snapshot
+          unzip -q migration/artifact/csdbf16.zip -d migration/cache/source-snapshot
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path('migration/cache/source-snapshot/summary.json').read_text())
+          media = summary.get('media_status_counts', {})
+          print(f"Pages: {summary.get('pages')}; media downloads: {summary.get('media_downloaded')}; media status: {media}")
+          if summary.get('pages') != 293:
+              raise SystemExit('Unexpected source page count; review snapshot before materializing')
+          if media.get('downloaded') != 473:
+              raise SystemExit('Unexpected media download coverage; review snapshot before materializing')
+          PY
+
+      - name: Install AFCMS dependencies and exact wheel
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --require-hashes -r migration/vendor/afcms-requirements.lock
+          .venv/bin/python - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          wheel = Path('migration/vendor/afcms-0.1.0-py3-none-any.whl')
+          expected = '53cf903fb89bfdf242e65e76e5761c7d04ba14635925084a8516f1bcf7092a22'
+          actual = sha256(wheel.read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f'AFCMS wheel SHA-256 mismatch: {actual}')
+          print(f'Wheel SHA-256 verified: {actual}')
+          PY
+          .venv/bin/python -m pip install --no-deps migration/vendor/afcms-0.1.0-py3-none-any.whl
+          .venv/bin/afcms --version
+
+      - name: Initialize editorial preset in a clean temporary root
+        run: |
+          .venv/bin/afcms init-site \
+            --root migration/cache/editorial-preset \
+            --preset editorial \
+            --name 'ЦСДБ, филиал №16' \
+            --base-url 'https://r2force.github.io/csdbf16' \
+            --language ru \
+            --timezone UTC \
+            --dry-run
+          .venv/bin/afcms init-site \
+            --root migration/cache/editorial-preset \
+            --preset editorial \
+            --name 'ЦСДБ, филиал №16' \
+            --base-url 'https://r2force.github.io/csdbf16' \
+            --language ru \
+            --timezone UTC
+          .venv/bin/afcms validate --root migration/cache/editorial-preset
+
+      - name: Materialize captured articles and direct image references
+        run: |
+          .venv/bin/python migration/scripts/materialize_snapshot.py \
+            --snapshot migration/cache/source-snapshot \
+            --root . \
+            --preset-root migration/cache/editorial-preset
+
+      - name: Validate, check, and build with AFCMS 0.1.0
+        run: |
+          .venv/bin/afcms validate
+          .venv/bin/afcms check --as-of '2026-12-01T00:00:00Z'
+          .venv/bin/afcms build --as-of '2026-12-01T00:00:00Z'
+          git diff --check
+
+      - name: Publish generated content on the active Arena branch
+        env:
+          EXPECTED_REF: refs/heads/arena/82b2fadf-csdbf16
+        run: |
+          if [[ "$GITHUB_REF" != "$EXPECTED_REF" ]]; then
+            echo "Refusing to publish migration outside the active Arena branch: $GITHUB_REF" >&2
+            exit 1
+          fi
+          for path in \
+            .agents .cms .github/workflows README.md afcms-version.txt \
+            assets components content data design migration/link-audit.csv \
+            migration/materialization-report.json migration/source-image-map.csv \
+            migration/source-inventory.json migration/source-taxonomy.json \
+            migration/url-map.csv requirements.lock schemas site.yml static tests; do
+            if [[ -e "$path" ]]; then
+              git add -A -- "$path"
+            fi
+          done
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Migrate captured News articles and in-article images'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo 'Generated site content is unchanged.'
+          fi

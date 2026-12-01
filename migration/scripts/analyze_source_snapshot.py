@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import re
 import sys
@@ -195,11 +194,8 @@ def main() -> int:
     provided_files = [path for path in provided_root.rglob("*") if path.is_file()]
     by_relative = {path.relative_to(provided_root).as_posix(): path for path in provided_files}
     by_basename: dict[str, list[Path]] = {}
-    by_sha256: dict[str, list[Path]] = {}
     for path in provided_files:
         by_basename.setdefault(path.name.casefold(), []).append(path)
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        by_sha256.setdefault(digest, []).append(path)
     media_rows = {}
     media_csv = snapshot / "media.csv"
     if media_csv.exists():
@@ -216,15 +212,7 @@ def main() -> int:
             local_candidates = [exact_path] if exact_path else basename_matches
             local_candidates = list(dict.fromkeys(local_candidates))
             media = media_rows.get(image_url, {})
-            downloaded_path = snapshot / media["artifact_path"] if media.get("artifact_path") else None
-            downloaded_sha = media.get("sha256", "")
-            hash_matches = by_sha256.get(downloaded_sha, []) if downloaded_sha else []
-            if hash_matches:
-                local_candidates = hash_matches
-            confirmed_by_sha = bool(hash_matches and media.get("status") == "downloaded")
-            if confirmed_by_sha:
-                local_status = "sha256-confirmed-against-source-download"
-            elif exact_path:
+            if exact_path:
                 local_status = "exact-relative-path-candidate-unverified"
             elif len(local_candidates) == 1:
                 local_status = "unique-basename-candidate-unverified"
@@ -243,13 +231,12 @@ def main() -> int:
                 "downloaded_artifact_path": media.get("artifact_path", ""),
                 "provided_image_candidates": " | ".join(path.relative_to(provided_root).as_posix() for path in local_candidates),
                 "local_mapping_status": local_status,
-                "sha256_confirmed": "yes" if confirmed_by_sha else "no",
             })
     image_csv_path.parent.mkdir(parents=True, exist_ok=True)
     image_fields = [
         "source_id", "article_title", "article_url", "image_url", "media_status",
         "media_http_status", "downloaded_artifact_path", "provided_image_candidates",
-        "local_mapping_status", "sha256_confirmed",
+        "local_mapping_status",
     ]
     with image_csv_path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=image_fields, lineterminator="\n")
