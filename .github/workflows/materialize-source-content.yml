@@ -112,11 +112,16 @@ jobs:
                 cat "$log_file"
                 echo '```'
               } >> "$GITHUB_STEP_SUMMARY"
-              message="$(python - "$log_file" <<'PY'
+              message="$(python - "$log_file" "$label" "$command_status" <<'PY'
           import sys
           from pathlib import Path
-          text = Path(sys.argv[1]).read_text(errors='replace')
-          print(text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          lines = Path(sys.argv[1]).read_text(errors='replace').splitlines()
+          label, status = sys.argv[2:]
+          errors = [line for line in lines if line.startswith('Ошибка ')]
+          warnings = sum(line.startswith('Предупреждение ') for line in lines)
+          details = errors if errors else lines[-20:]
+          text = f'{label} exit={status}; errors={len(errors)}; warnings={warnings}' + chr(10) + chr(10).join(details)
+          print(text.replace('%', '%25').replace(chr(13), '%0D').replace(chr(10), '%0A'))
           PY
           )"
               echo "::error title=AFCMS $label::$message"
