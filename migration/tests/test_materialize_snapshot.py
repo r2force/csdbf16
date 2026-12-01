@@ -34,8 +34,8 @@ class MaterializeSnapshotTests(unittest.TestCase):
         parser = materializer.TreeParser()
         parser.feed(
             '<div class="item-page"><h2>Заголовок</h2><p>Текст\r\n'
-            '<a href="/index.php/novosti/124-example">другая статья</a></p>'
-            '<img src="/images/photo.jpg" alt="Подпись">'
+            '<a href="/index.php/novosti/124-example">другая статья</a></p>\r\n\r\n'
+            '<p>Следующий абзац</p><img src="/images/photo.jpg" alt="Подпись">'
             '<div id="jb-sn"><a href="https://spam.example/">Вставка</a></div>'
             '<ul class="pagenav"><li>Следующая</li></ul></div>'
         )
@@ -55,6 +55,8 @@ class MaterializeSnapshotTests(unittest.TestCase):
         self.assertIn('src="{{ asset_url(\'images/articles/news/article-123-01.jpg\') }}"', result)
         self.assertIn('href="{{ url_for(\'article-124\') }}"', result)
         self.assertIn('alt="Подпись"', result)
+        self.assertIn("Следующий абзац", result)
+        self.assertIn("</p>\n<p>Следующий абзац</p>", result)
         self.assertNotIn("\r", result)
         self.assertNotIn("Заголовок", result)
         self.assertNotIn("Вставка", result)

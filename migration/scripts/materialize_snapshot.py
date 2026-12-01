@@ -151,9 +151,11 @@ def transform_article_html(
         html = html.replace(token, expression)
     if "MIGRATION_AFCMS_TOKEN_" in html:
         raise ValueError(f"Unresolved Jinja token in source article {source_id}")
-    # AFCMS 0.1.0 requires LF in tracked UTF-8 text. Normalize only line
-    # endings; article content and element ordering are otherwise retained.
-    return html.replace("\r\n", "\n").replace("\r", "\n")
+    # AFCMS 0.1.0 uses CommonMark: blank lines terminate raw-HTML blocks.
+    # Drop only empty whitespace between adjacent tags so the semantic HTML
+    # remains one raw block; textual content and preformatted nodes are intact.
+    html = html.replace("\r\n", "\n").replace("\r", "\n")
+    return re.sub(r"(?<=>)[ \t]*\n(?:[ \t]*\n)+(?=[ \t]*<)", "\n", html)
 
 
 def order_from_archive_listing(snapshot: Path, articles: list[dict]) -> tuple[list[dict], list[str]]:
