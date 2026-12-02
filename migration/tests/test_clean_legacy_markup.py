@@ -52,8 +52,32 @@ class CleanLegacyMarkupTests(unittest.TestCase):
         expected = (
             '<div class="item-page"><p class="keep {{ theme }}">'
             'Слово к слову и ещё &amp;nbsp;</p>'
-            '<table><tr><td><span> </span></td></tr></table></div>\n\n'
+            '<table><tr><td> </td></tr></table></div>\n\n'
             '`<p class="MsoNormal">A\u00a0B&nbsp;</p>`\n'
+        )
+        self.assertEqual(clean_page(source, markdown=True), expected)
+        self.assertEqual(clean_page(expected, markdown=True), expected)
+
+    def test_removes_empty_and_duplicate_wrappers_preserving_content(self):
+        source = (
+            '<div class="item-page">\n<div>\n<div><p><span> </span><br></p></div>\n'
+            '<p>А<span> </span>Б <span><span>В</span></span><br><br>Г</p>\n'
+            '<p>Повтор</p><p>Повтор</p><p class="poems"> </p>\n'
+            '<div id="anchor"></div><span aria-hidden="true"></span>\n'
+            '<table><tr><td></td></tr></table><strong> </strong>\n'
+            '<div>{{ component("gallery") }}</div>\n'
+            '</div>\n</div>\n\n'
+            '```html\n<div><div><p></p></div></div>\n```\n'
+        )
+        expected = (
+            '<div class="item-page">\n'
+            '<p>А Б <span>В</span><br><br>Г</p>\n'
+            '<p>Повтор</p><p>Повтор</p>\n'
+            '<div id="anchor"></div><span aria-hidden="true"></span>\n'
+            '<table><tr><td></td></tr></table>\n'
+            '<div>{{ component("gallery") }}</div>\n'
+            '</div>\n\n'
+            '```html\n<div><div><p></p></div></div>\n```\n'
         )
         self.assertEqual(clean_page(source, markdown=True), expected)
         self.assertEqual(clean_page(expected, markdown=True), expected)

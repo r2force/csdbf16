@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import argparse
 import re
+from dataclasses import dataclass
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
 from markdown_it import MarkdownIt
+
+from snapshot_source import VOID
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,20 +32,30 @@ PRESENTATION = {"style", "font-size", "align", "valign", "bgcolor", "border", "c
 TABLE_ELEMENTS = {"table", "col", "colgroup", "td", "th", "tr"}
 MODERN_TAG = {"acronym": "abbr", "center": "div", "font": "span", "strike": "s", "tt": "code"}
 LEGACY_WRAPPERS = {"big", "blink", "legacy-widget", "marquee", "nobr"}
+INLINE_WRAPPERS = {"span", "b", "i", "strong", "em", "s", "u", "small", "mark", "sub", "sup"}
+EMPTY_WRAPPERS = INLINE_WRAPPERS | {"div", "p"}
+REDUNDANT_WRAPPERS = INLINE_WRAPPERS | {"div"}
+PLAIN_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)
+TRAILING_SPACE = re.compile(r"[ \t]+(?=\r?\n?\Z)")
 
 
-class LegacyMarkup(HTMLParser):
-    def __init__(self, source: str, scan: str) -> None:
+class SourceParser(HTMLParser):
+    def __init__(self, scan: str) -> None:
         super().__init__(convert_charrefs=False)
-        self.source = source
         self.scan = scan
         self.line_starts = [0, *(match.end() for match in re.finditer("\n", scan))]
-        self.edits: list[tuple[int, int, str]] = []
-        self.style_start: int | None = None
 
     def source_offset(self) -> int:
         line, column = self.getpos()
         return self.line_starts[line - 1] + column
+
+
+class LegacyMarkup(SourceParser):
+    def __init__(self, source: str, scan: str) -> None:
+        super().__init__(scan)
+        self.source = source
+        self.edits: list[tuple[int, int, str]] = []
+        self.style_start: int | None = None
 
     def handle_starttag(self, tag, attrs):
         if tag == "style":
@@ -121,11 +134,92 @@ class LegacyMarkup(HTMLParser):
     handle_charref = handle_entityref
 
 
+@dataclass
+class Container:
+    tag: str
+    attrs: list[tuple[str, str | None]]
+    start: int
+    opening_end: int
+    closing_start: int = 0
+    end: int = 0
+    last_child: Container | None = None
+
+
+class ContainerMarkup(SourceParser):
+    def __init__(self, source: str, scan: str) -> None:
+        super().__init__(scan)
+        self.visible = list(scan)
+        self.output = list(source)
+        self.stack: list[Container] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in VOID:
+            start = self.source_offset()
+            self.stack.append(Container(tag, attrs, start, start + len(self.get_starttag_text())))
+
+    def handle_startendtag(self, tag, attrs):
+        # Leave self-closing nodes in the surrounding source.
+        pass
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            item = self.stack[index]
+            if item.tag == tag:
+                break
+        else:
+            return
+        balanced = index == len(self.stack) - 1
+        del self.stack[index:]
+        if not balanced:
+            return
+
+        item.closing_start = self.source_offset()
+        item.end = self.scan.index(">", item.closing_start) + 1
+        body = "".join(self.visible[item.opening_end:item.closing_start])
+        if item.tag in EMPTY_WRAPPERS and (not item.attrs or (tag == "p" and item.attrs == [("class", "poems")])):
+            empty_body = PLAIN_BREAK.sub("", body) if tag in {"div", "p"} else body
+            if not empty_body.strip():
+                if tag in {"div", "p"}:
+                    for line_break in PLAIN_BREAK.finditer(body):
+                        self.erase(item.opening_end + line_break.start(), item.opening_end + line_break.end())
+                self.erase_tags(item)
+                return
+
+        child = item.last_child
+        if (tag in REDUNDANT_WRAPPERS and child and child.tag == tag and not child.attrs
+                and not body[:child.start - item.opening_end].strip()
+                and not body[child.end - item.opening_end:].strip()):
+            self.erase_tags(child)
+        if self.stack:
+            self.stack[-1].last_child = item
+
+    def erase_tags(self, item: Container) -> None:
+        self.erase(item.start, item.opening_end)
+        self.erase(item.closing_start, item.end)
+
+    def erase(self, start: int, end: int) -> None:
+        self.visible[start:end] = " " * (end - start)
+        self.output[start:end] = [""] * (end - start)
+
+    def render(self) -> str:
+        lines = []
+        for start, end in zip(self.line_starts, [*self.line_starts[1:], len(self.output)]):
+            line = "".join(self.output[start:end])
+            # A new blank line would end the surrounding raw HTML block in Markdown.
+            if len(line) == end - start:
+                lines.append(line)
+            elif line.strip():
+                if not TRAILING_SPACE.search(self.scan[start:end]):
+                    line = TRAILING_SPACE.sub("", line)
+                lines.append(line)
+        return "".join(lines)
+
+
 def mask(match: re.Match) -> str:
     return re.sub(r"[^\n]", "_", match[0])
 
 
-def clean_markup(source: str, *, markdown: bool = False) -> str:
+def masked_markup(source: str, markdown: bool) -> str:
     scan = JINJA.sub(mask, source)
     if markdown:
         lines = scan.splitlines(keepends=True)
@@ -135,6 +229,11 @@ def clean_markup(source: str, *, markdown: bool = False) -> str:
                 lines[start:end] = [re.sub(r"[^\n]", "_", line) for line in lines[start:end]]
         scan = CODE_SPAN.sub(mask, "".join(lines))
 
+    return scan
+
+
+def clean_markup(source: str, *, markdown: bool = False) -> str:
+    scan = masked_markup(source, markdown)
     parser = LegacyMarkup(source, scan)
     parser.feed(scan)
     parser.close()
@@ -147,7 +246,11 @@ def clean_markup(source: str, *, markdown: bool = False) -> str:
         parts.extend((source[previous:start], replacement))
         previous = end
     parts.append(source[previous:])
-    return "".join(parts)
+    cleaned = "".join(parts)
+    containers = ContainerMarkup(cleaned, masked_markup(cleaned, markdown))
+    containers.feed(containers.scan)
+    containers.close()
+    return containers.render()
 
 
 def clean_page(source: str, *, markdown: bool) -> str:

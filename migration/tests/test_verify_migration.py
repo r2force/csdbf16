@@ -6,10 +6,18 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from verify_migration import verify
+from verify_migration import parse, semantic_tags, verify
 
 
 class VerifyMigrationTests(unittest.TestCase):
+    def test_semantic_tags_skip_spacers_and_keep_anchors_and_cells(self):
+        content = parse(
+            '<p class="MsoNormal"><span> &nbsp; </span><br></p>'
+            '<p id="anchor"></p><p><a href="/target"></a></p>'
+            '<table><tbody><tr><td></td></tr></tbody></table>'
+        )
+        self.assertEqual(list(semantic_tags(content)), ["p", "p", "a", "table", "tbody", "tr", "td"])
+
     def test_rejects_published_page_outside_url_map(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

@@ -23,6 +23,8 @@ CONTENT_TAGS = {
     "a", "p", "ol", "ul", "li", "table", "thead", "tbody", "tr", "th", "td",
     "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "img", "figure", "figcaption",
 }
+PLACEHOLDER_TAGS = {"p", "div", "span", "br", "b", "i", "strong", "em", "s", "u", "small", "mark", "sub", "sup"}
+DECORATIVE_ATTRIBUTES = {"style", "class", "align"}
 
 
 def parse(markup):
@@ -37,6 +39,18 @@ def classes(node):
 
 def text(node):
     return re.sub(r"\s+", " ", "".join(node.itertext())).strip()
+
+
+def semantic_tags(body):
+    for node in body.iter():
+        if node.tag not in CONTENT_TAGS:
+            continue
+        if node.tag == "p" and not text(node) and all(
+            child.tag in PLACEHOLDER_TAGS and child.attrib.keys() <= DECORATIVE_ATTRIBUTES
+            for child in node.iter()
+        ):
+            continue
+        yield node.tag
 
 
 def remove(parent, position, replacement=""):
@@ -183,7 +197,7 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         built_title = cleaned_body(content, url, {}, {"h1"})
         if source_title != built_title or text(original) != text(content):
             raise ValueError(f"Normalized title or body text differs at {url}")
-        if [n.tag for n in original.iter() if n.tag in CONTENT_TAGS] != [n.tag for n in content.iter() if n.tag in CONTENT_TAGS]:
+        if list(semantic_tags(original)) != list(semantic_tags(content)):
             raise ValueError(f"Semantic HTML sequence differs at {url}")
 
         for source_image, built_image in zip(original.iter("img"), content.iter("img"), strict=True):

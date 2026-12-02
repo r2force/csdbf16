@@ -53,6 +53,7 @@ class MaterializeSnapshotTests(unittest.TestCase):
         parser.feed(
             '<div class="item-page"><h2>Заголовок</h2><p class="MsoNormal" style="font-size: 20pt">Текст&nbsp;статьи\r\n'
             '<a href="/index.php/novosti/124-example">другая статья</a></p>\r\n\r\n'
+            '<p><span>&nbsp;</span><br></p>\r\n'
             '<p>Следующий абзац</p><img src="/images/photo.jpg" alt="Подпись">'
             '<div id="jb-sn"><a href="https://spam.example/">Вставка</a></div>'
             '<ul class="pagenav"><li>Следующая</li></ul></div>'
