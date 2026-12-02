@@ -236,8 +236,8 @@ button { color: inherit; font: inherit; }
 /* Services and opening hours */
 .services-grid, .hours-grid, .contacts-grid { display: grid; gap: 2rem; }
 .services-grid { align-items: start; }
-.free-services { position: relative; padding: 2rem; background: var(--sun); text-align: center; }
-.free-services > div:first-child { font: 700 3rem/1 var(--display); }
+.free-services { position: relative; container-type: inline-size; padding: 2rem; background: var(--sun); text-align: center; }
+.free-services > div:first-child { font: 700 2rem/1.1 var(--display); font-size: clamp(1rem, 14cqi, 3rem); }
 .free-services .wavy { display: block; margin-top: .5rem; overflow-wrap: anywhere; }
 .free-services .pet { width: 9rem; margin: 1.5rem auto 0; }
 .services-star { position: absolute; top: -1.5rem; right: -1.25rem; display: grid; width: 5rem; height: 5rem; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: var(--mint); font-size: 1.875rem; }
@@ -288,13 +288,17 @@ button.email-reveal:hover { background: #ffedc8; }
 .contact-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 .contact-actions .btn { padding-block: .5rem; font-size: .875rem; line-height: 1.25rem; }
 .contact-map { position: relative; isolation: isolate; aspect-ratio: 4 / 3; overflow: hidden; background: #fff4df; }
-.contact-map .map-view, .map-fallback { position: absolute; inset: 0; }
-.map-fallback { display: grid; place-items: center; }
-.map-marker { width: 4rem; height: 4.5rem; }
+.map-preview, .contact-map .map-view { position: absolute; inset: 0; }
+.map-preview { width: 100%; height: 100%; object-fit: cover; }
+.contact-map .map-view { visibility: hidden; }
+.contact-map .map-view.map-ready { visibility: visible; }
+.map-marker { position: absolute; top: 50%; left: 50%; width: 4rem; height: 4.5rem; transform: translate(-50%, -100%); pointer-events: none; }
 .map-pin { display: grid; position: relative; width: 4rem; height: 4rem; place-items: center; background: var(--coral); border: 3px solid var(--ink); border-radius: 50%; }
 .map-pin .animal { width: 3rem; }
 .map-pin::after { content: ''; position: absolute; bottom: -.45rem; left: 50%; width: .9rem; height: .9rem; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); background: var(--coral); transform: translateX(-50%) rotate(45deg); }
 .map-marker p { position: absolute; top: calc(100% + .4rem); left: 50%; transform: translateX(-50%); padding: .3rem .65rem; border: 2px solid var(--ink); border-radius: 999px; background: white; color: var(--ink); font: 700 .75rem/1rem var(--display); white-space: nowrap; }
+.map-attribution { position: absolute; right: 0; bottom: 0; max-width: 100%; padding: .15rem .6rem; border-start-start-radius: .75rem; background: rgb(255 255 255 / .9); font-size: .6875rem; text-align: right; }
+.map-attribution a:focus-visible { outline-offset: 0; }
 .site-footer { position: relative; margin-top: 2.5rem; overflow: hidden; }
 .footer-animals { display: flex; height: 7rem; align-items: end; justify-content: space-around; padding-inline: 1.5rem; }
 .footer-animals > div { width: 16%; max-width: 6rem; transform: translateY(34%); transition: transform .3s; }
@@ -389,7 +393,6 @@ body:has(.calm-page) .site-avatar .animal * { animation: none; }
 
 @media (max-width: 380px) {
   .free-services { padding-inline: 1rem; }
-  .free-services > div:first-child { font-size: 2.5rem; }
   .services-star { right: -.75rem; width: 3.5rem; height: 3.5rem; }
   .hours-week { gap: .25rem; }
   .week-day { border-width: 2px; }

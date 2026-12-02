@@ -20,23 +20,23 @@
         </dl>
         <div class="contact-actions">
           <a class="btn btn-coral" href="https://yandex.ru/maps/?text={{ data.library.address|urlencode }}" target="_blank" rel="noreferrer">🗺️ Построить маршрут</a>
-          <button type="button" class="btn btn-sun" data-copy="{{ data.library.address }}" hidden>📋 Скопировать адрес</button>
-          <button type="button" class="btn" data-copy="{{ data.library.phone }}" hidden>📋 Скопировать телефон</button>
-          <span class="sr-only" data-copy-status role="status"></span>
         </div>
       </div>
     </div>
     <div class="reveal" style="--delay: 120ms">
       {% set location = data.library.location %}
       <div class="sticker contact-map" role="region" aria-label="Карта расположения библиотеки" data-contact-map data-longitude="{{ location.longitude }}" data-latitude="{{ location.latitude }}">
-        <div class="map-view" data-map-view></div>
-        <div class="map-marker" role="img" aria-label="Библиотека, {{ location.street }}" data-map-marker hidden>
+        <img class="map-preview" src="{{ asset_url('images/library-map.webp') }}" alt="" loading="lazy">
+        <div class="map-view" data-map-view aria-hidden="true"></div>
+        <div class="map-marker" role="img" aria-label="Библиотека, {{ location.street }}">
           <span class="map-pin">{{ animal('cat') }}</span>
           <p>{{ location.street }}</p>
         </div>
-        <div class="map-fallback" data-map-fallback>
-          <a class="btn btn-sun" href="https://www.openstreetmap.org/?mlat={{ location.latitude }}&amp;mlon={{ location.longitude }}#map=17/{{ location.latitude }}/{{ location.longitude }}" target="_blank" rel="noreferrer">Открыть карту</a>
-        </div>
+        <p class="map-attribution">
+          <a href="https://openfreemap.org/">OpenFreeMap</a>
+          © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>
+          · Данные <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+        </p>
       </div>
     </div>
   </div>

@@ -166,27 +166,6 @@ for (const button of document.querySelectorAll('[data-pet]')) {
 for (const link of document.querySelectorAll('[data-sparkles]')) {
   link.addEventListener('click', event => burst(event, ['⭐', '✨'], 6));
 }
-for (const button of document.querySelectorAll('[data-copy]')) {
-  if (!navigator.clipboard?.writeText) continue;
-  button.hidden = false;
-  const label = button.textContent;
-  const message = button.parentElement.querySelector('[data-copy-status]');
-  let timer;
-  button.addEventListener('click', async event => {
-    try {
-      const write = navigator.clipboard.writeText(button.dataset.copy);
-      burst(event, ['✅', '✨', '💛'], 8);
-      await write;
-      button.textContent = 'Скопировано!';
-      message.textContent = 'Скопировано в буфер обмена';
-    } catch {
-      message.textContent = 'Не удалось скопировать. Выделите и скопируйте текст вручную.';
-      button.textContent = 'Не удалось скопировать';
-    }
-    clearTimeout(timer);
-    timer = setTimeout(() => { button.textContent = label; message.textContent = ''; }, 1800);
-  });
-}
 
 if (home && 'IntersectionObserver' in window && !motion.matches) {
   const reveals = new IntersectionObserver(entries => {
