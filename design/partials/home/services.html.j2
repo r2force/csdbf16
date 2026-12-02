@@ -1,0 +1,32 @@
+{% from 'macros/library.html.j2' import pet, section_title %}
+<section id="work" class="container home-section">
+  {{ section_title('информация о работе', 'Что мы умеем') }}
+  <div class="services-grid">
+    <div class="reveal">
+      <div class="sticker free-services">
+        <div>Всё <span class="wavy">бесплатно!</span></div>
+        <p>Доступ к содержанию более <strong data-count="2246">2 246</strong> периодических изданий — проект МАРС</p>
+        <span class="services-star spin-slow" aria-hidden="true">✺</span>
+        {{ pet('squirrel') }}
+      </div>
+    </div>
+    <div>
+      <ul class="service-list">
+        {% for item in data.library.services %}
+        <li class="reveal" style="--delay: {{ loop.index0 % 2 * 80 }}ms">
+          <div class="sticker"><span class="square-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.text }}</span></div>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="sticker ages reveal">
+        <h3>Книжки для каждого возраста</h3>
+        <p>Все книги и материалы промаркированы по закону № 436-ФЗ:</p>
+        <ul>
+          {% for age, color in [('0+', 'mint'), ('6+', 'sun'), ('12+', 'sky'), ('16+', 'bubble'), ('18+', 'lilac')] %}
+          <li style="--card-color: var(--{{ color }}); rotate: {{ (loop.index0 - 2) * 5 }}deg">{{ age }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

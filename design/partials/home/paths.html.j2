@@ -1,0 +1,18 @@
+{% from 'macros/library.html.j2' import animal, section_title %}
+<section class="container home-section">
+  {{ section_title('куда пойдём?', 'Выбери свою тропинку') }}
+  <div class="card-grid">
+    {% for item in data.library.paths %}
+    <div class="reveal" style="--delay: {{ loop.index0 * 70 }}ms">
+      <a class="sticker path-card tilt" style="--card-color: var(--{{ item.color }})" href="{{ url_for(item.id) if item.id is defined else data.library[item.link] }}"{% if item.link is defined %} target="_blank" rel="noreferrer"{% endif %} data-tilt="9" data-sparkles>
+        <div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.text }}</p>
+          <span>Открыть →</span>
+        </div>
+        {{ animal(item.animal, 'path-animal') }}
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>

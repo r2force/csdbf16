@@ -1,0 +1,34 @@
+{% from 'macros/library.html.j2' import animal, pet %}
+<footer class="site-footer">
+  <div class="footer-animals">
+    {% for name in ['fox', 'hedgehog', 'bunny', 'owl', 'squirrel'] %}
+    <div>{% if page.id == 'home' %}{{ pet(name, silent=true) }}{% else %}{{ animal(name) }}{% endif %}</div>
+    {% endfor %}
+  </div>
+  <div class="footer-grass">
+    <svg viewBox="0 0 1440 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 30 L0 14 Q15 -4 30 14 T60 14 T90 14 T120 14 T150 14 T180 14 T210 14 T240 14 T270 14 T300 14 T330 14 T360 14 T390 14 T420 14 T450 14 T480 14 T510 14 T540 14 T570 14 T600 14 T630 14 T660 14 T690 14 T720 14 T750 14 T780 14 T810 14 T840 14 T870 14 T900 14 T930 14 T960 14 T990 14 T1020 14 T1050 14 T1080 14 T1110 14 T1140 14 T1170 14 T1200 14 T1230 14 T1260 14 T1290 14 T1320 14 T1350 14 T1380 14 T1410 14 T1440 14 L1440 30 Z" fill="currentColor" />
+    </svg>
+    <div class="container footer-inner">
+      <div class="footer-row">
+        <div class="footer-address">
+          <p>ЦСДБ · филиал №16</p>
+          <p>{{ data.library.address }} · {{ data.library.phone }}</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="{{ data.library.safety }}" target="_blank" rel="noreferrer">Противодействие терроризму и экстремизму</a></li>
+          <li><a href="{{ data.library.svo }}" target="_blank" rel="noreferrer">СВО: библиотека информирует</a></li>
+          <li><a href="{{ url_for('decree') }}">Постановление</a></li>
+          <li><a href="{{ url_for('for-colleagues') }}">Коллегам</a></li>
+        </ul>
+      </div>
+      <p class="footer-note">Нарисовано с любовью к книгам и зверятам 🐾</p>
+      {% if page.id == 'home' %}
+      <details class="site-directory" id="site-directory">
+        <summary>Карта сайта</summary>
+        <nav aria-label="Карта сайта">{{ content }}</nav>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+</footer>

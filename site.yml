@@ -4,6 +4,6 @@ site:
   name: ЦСДБ, филиал №16
   base_url: https://r2force.github.io/csdbf16
   timezone: UTC
-  default_layout: article
+  default_layout: library
 build:
   markdown_html: true

@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFC93C">
+  <link rel="stylesheet" href="{{ asset_url('css/fonts.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/site.css') }}">
+  <script type="module" src="{{ asset_url('js/library.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
-<body>
+<body{% if page.id == 'home' %} class="home-page"{% endif %}>
   <a class="skip-link" href="#main">К содержимому</a>
   {% include "partials/navigation.html.j2" %}
-  <main id="main">{% block content %}{% endblock %}</main>
-  <footer class="site-footer"><p>{{ site.name }}</p></footer>
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  {% include "partials/footer.html.j2" %}
 </body>
 </html>

@@ -1,10 +1,22 @@
+{% from 'macros/library.html.j2' import animal %}
+{% set home_anchors = {'home': 'top', 'news-index': 'news', 'work': 'work', 'contacts': 'contacts'} %}
+{% macro menu_links() %}
+  {% for item in navigation %}
+  <a href="{{ '#' ~ home_anchors[item.id] if page.id == 'home' and item.id in home_anchors else item.href }}"{% if item.id == page.id %} aria-current="page"{% endif %}>{{ 'О работе' if item.id == 'work' else item.label }}</a>
+  {% endfor %}
+  <a class="menu-catalog" href="{{ data.library.catalog }}" target="_blank" rel="noreferrer">📚 Каталог</a>
+{% endmacro %}
 <header class="site-header">
-  <a class="site-name" href="{{ url_for('home') }}">{{ site.name }}</a>
-  <nav aria-label="Навигация">
-    <ul>
-      {% for item in navigation %}
-        <li><a href="{{ url_for(item.id) }}">{{ item.label }}</a></li>
-      {% endfor %}
-    </ul>
-  </nav>
+  <div class="header-bar sticker" data-header-bar>
+    <a class="site-name" href="{{ '#top' if page.id == 'home' else url_for('home') }}">
+      <span class="site-avatar">{{ animal('cat') }}</span>
+      <span><strong>Библиотека №16</strong><em>ЦСДБ · Шакша</em></span>
+    </a>
+    <nav class="desktop-menu" aria-label="Основное меню">{{ menu_links() }}</nav>
+    <details class="mobile-menu" data-mobile-menu>
+      <summary class="btn"><span class="menu-symbol" aria-hidden="true"></span> Меню</summary>
+      <nav class="sticker" aria-label="Мобильное меню">{{ menu_links() }}</nav>
+    </details>
+  </div>
+  <div class="scroll-progress" data-progress aria-hidden="true"><span></span><b>🐾</b></div>
 </header>

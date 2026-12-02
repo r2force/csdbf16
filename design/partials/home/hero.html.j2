@@ -1,0 +1,42 @@
+{% from 'macros/library.html.j2' import pet, live_status %}
+<section id="top" class="home-hero" data-parallax>
+  <div class="hero-glow glow-sun" aria-hidden="true"></div>
+  <div class="hero-glow glow-sky" aria-hidden="true"></div>
+  <div class="hero-glow glow-bubble" aria-hidden="true"></div>
+  <div class="hero-decoration cloud-left" aria-hidden="true" style="--depth: -30px"><span class="float-slow">☁️</span></div>
+  <div class="hero-decoration cloud-right" aria-hidden="true" style="--depth: 40px"><span class="float">☁️</span></div>
+  <div class="hero-decoration hero-star" aria-hidden="true" style="--depth: -50px"><span class="wiggle">⭐</span></div>
+  <div class="hero-decoration hero-flower spin-slow" aria-hidden="true">🌼</div>
+  <div class="container hero-grid">
+    <div>
+      <span class="hero-label">📍 Детская библиотека · филиал №16 · Шакша, Уфа</span>
+      <h1>Читай, играй,<br><span class="wavy">открывай</span> мир <span class="wiggle" aria-hidden="true">📖</span></h1>
+      <p class="hero-intro">У нас живут сказки, а ещё — друзья, мастер-классы и встречи с писателями. Все услуги библиотеки <b>бесплатные</b>. Загляни на Олимпийскую, 3а!</p>
+      <div class="hero-actions">
+        <a href="#news" class="btn btn-coral" data-magnetic>🎈 Что у нас нового</a>
+        <a href="#hours" class="btn">🕙 Когда мы открыты</a>
+      </div>
+      {{ live_status('hero-status') }}
+      <p class="hero-caption">↙ погладь зверят — они любят, когда их трогают!</p>
+    </div>
+    <div class="shelf-scene">
+      <div class="shelf-back" aria-hidden="true"></div>
+      <div class="shelf-books" aria-hidden="true">
+        {% for color, height in [('coral',74), ('sun',92), ('mint',66), ('sky',86), ('lilac',72), ('bubble',96), ('sun',70), ('mint',88), ('coral',78), ('sky',64), ('lilac',90), ('bubble',74)] %}
+        <span style="--book-color: var(--{{ color }}); --book-height: {{ height }}%"></span>
+        {% endfor %}
+      </div>
+      <div class="shelf-edge" aria-hidden="true"></div>
+      {% for name, depth, motion in [('owl',18,'float-slow'), ('squirrel',22,'float'), ('cat',34,'float'), ('hedgehog',46,''), ('bunny',50,'')] %}
+      <div class="shelf-pet shelf-{{ name }}" style="--depth: {{ depth }}px">{{ pet(name, motion) }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {% for _ in [1,2] %}
+      <div>{% for word in ['читай', 'играй', 'рисуй', 'дружи', 'узнавай', 'мечтай'] * 2 %}<span>{{ word }} <b>✦</b></span>{% endfor %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>

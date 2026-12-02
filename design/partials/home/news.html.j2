@@ -1,0 +1,16 @@
+{% from 'macros/library.html.j2' import section_title %}
+{% from 'macros/news.html.j2' import card, filters %}
+<section id="news" class="home-section home-news" data-news>
+  <div class="container">
+    {{ section_title('свежие новости', 'Что у нас случилось') }}
+    {{ filters(data.library.news_tags) }}
+    <div class="card-grid" data-news-grid>
+      {% for id, style in data.library.news.items() %}
+        {% for item in collections.news|selectattr('id', 'equalto', id) %}
+        {{ card(item, style, data.library.news_tags) }}
+        {% endfor %}
+      {% endfor %}
+    </div>
+    <div class="news-end"><a href="{{ url_for('news-index') }}" class="btn btn-sun">📰 Весь архив новостей</a></div>
+  </div>
+</section>

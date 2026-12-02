@@ -176,9 +176,9 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
             return prefix + row["target_route"] + ("#" + fragment if fragment else "")
         return config["external_link_overrides"].get(absolute, absolute or raw)
 
-    rendered_menu = parse(targets["home"].read_bytes()).find(".//main/article/ul")
+    rendered_menu = parse(targets["home"].read_bytes()).find('.//details[@id="site-directory"]/nav/ul')
     original_menu = next(node for node in source_docs[source_home].iter("ul") if "mnu_mainmenu" in classes(node))
-    if menu_links(original_menu, lambda url: target_href(url, source_home)) != menu_links(rendered_menu, lambda url: url):
+    if rendered_menu is None or menu_links(original_menu, lambda url: target_href(url, source_home)) != menu_links(rendered_menu, lambda url: url):
         raise ValueError("Published main menu differs from the source hierarchy or destinations")
 
     materials, used_images = set(), set()
@@ -188,7 +188,9 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         if page_id == "home":
             continue
         output_dom = parse(targets[page_id].read_bytes())
-        content = output_dom.find(".//main/article")
+        content = output_dom.find(".//main//article")
+        if content is None:
+            raise ValueError(f"Missing page content at {url}")
         items = [node for node in doc.iter() if "item-page" in classes(node)]
         if not items:
             rendered_links = {link.get("href") for link in content.iter("a")}
@@ -209,10 +211,13 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
             markup = markup.replace(email["archived_fallback"], f'<a href="mailto:{address}">{address}</a>')
             original = next(node for node in parse(markup).iter() if "item-page" in classes(node))
         source_title = cleaned_body(original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()))
-        built_title = cleaned_body(content, url, {}, {"h1"})
+        heading = content.find("header/h1")
+        content = content.find('div[@class="reading-content"]')
+        if heading is None or content is None:
+            raise ValueError(f"Missing article heading or text at {url}")
         for line_break in original.iter("br"):
             line_break.tail = " " + (line_break.tail or "")
-        if source_title != built_title or text(original) != text(content):
+        if source_title != text(heading) or text(original) != text(content):
             raise ValueError(f"Normalized title or body text differs at {url}")
         verify_article_structure(original, content, url)
 

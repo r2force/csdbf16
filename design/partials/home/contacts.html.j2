@@ -1,0 +1,53 @@
+{% from 'macros/library.html.j2' import animal, section_title %}
+<section id="contacts" class="container home-section">
+  {{ section_title('мы ждём тебя', 'Как нас найти') }}
+  <div class="contacts-grid">
+    <div class="reveal">
+      <div class="sticker contact-card">
+        <dl>
+          <div>
+            <dt><span class="square-icon" aria-hidden="true">📍</span><b>Адрес</b></dt>
+            <dd>{{ data.library.address }}, {{ data.library.postal_code }}, Башкортостан</dd>
+          </div>
+          <div>
+            <dt><span class="square-icon" aria-hidden="true">📞</span><b>Телефон</b></dt>
+            <dd><a class="contact-phone" href="tel:{{ data.library.tel }}">{{ data.library.phone }}</a></dd>
+          </div>
+          <div>
+            <dt><span class="square-icon" aria-hidden="true">✉️</span><b>E-mail</b></dt>
+            <dd><a href="mailto:{{ data.library.email }}">{{ data.library.email }}</a></dd>
+          </div>
+        </dl>
+        <div class="contact-actions">
+          <a class="btn btn-coral" href="https://yandex.ru/maps/?text={{ data.library.address|urlencode }}" target="_blank" rel="noreferrer">🗺️ Построить маршрут</a>
+          <button type="button" class="btn btn-sun" data-copy="{{ data.library.address }}" hidden>📋 Скопировать адрес</button>
+          <button type="button" class="btn" data-copy="{{ data.library.phone }}" hidden>📋 Скопировать телефон</button>
+          <span class="sr-only" data-copy-status role="status"></span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="--delay: 120ms">
+      <div class="sticker contact-map" aria-hidden="true">
+        <svg viewBox="0 0 400 300" class="map-landscape" focusable="false">
+          <rect width="400" height="300" fill="#E6F5D8" />
+          <path d="M-10 210 C80 170 140 250 230 200 S380 150 420 190 L420 310 L-10 310 Z" fill="#BFE6F7" />
+          <ellipse cx="320" cy="70" rx="64" ry="42" fill="#C7EBB0" /><ellipse cx="70" cy="60" rx="44" ry="32" fill="#C7EBB0" />
+          {% for x, y in [(310,60), (330,78), (296,78), (70,56), (86,70)] %}
+          <circle cx="{{ x }}" cy="{{ y }}" r="11" fill="#7FCB8E" stroke="#4a2f27" stroke-width="2.5" />
+          {% endfor %}
+          <path d="M-10 130 L410 110" stroke="#fff" stroke-width="26" />
+          <path d="M-10 130 L410 110" stroke="#FFD98A" stroke-width="4" stroke-dasharray="14 12" />
+          <path d="M160 -10 L190 310" stroke="#fff" stroke-width="22" />
+          <path d="M290 -10 L270 310" stroke="#fff" stroke-width="16" />
+          <rect x="205" y="80" width="62" height="40" rx="8" fill="#FF9FB8" stroke="#4a2f27" stroke-width="3" />
+          <rect x="60" y="140" width="70" height="44" rx="8" fill="#FFC93C" stroke="#4a2f27" stroke-width="3" />
+          <rect x="300" y="135" width="64" height="40" rx="8" fill="#B79CFF" stroke="#4a2f27" stroke-width="3" />
+        </svg>
+        <div class="map-marker">
+          <div class="map-pin"><span>{{ animal('cat') }}</span></div>
+          <p>Олимпийская, 3а</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

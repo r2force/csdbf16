@@ -1,0 +1,144 @@
+catalog: http://csdb.ufanet.ru/component/option,com_wrapper/Itemid,235/
+request: https://forms.yandex.ru/u/68cb943b49363926fd5c2e25/
+safety: https://csdb.ufanet.ru/content/category/42/99/399/
+svo: http://csdb.ufanet.ru/content/view/11069/394/
+address: Уфа, ул. Олимпийская, 3а
+postal_code: '450077'
+phone: 267-20-44
+tel: '+73472672044'
+email: ufacsdb@gmail.com
+paths:
+- title: Электронный каталог
+  text: Найди любимую книгу
+  animal: cat
+  color: sky
+  link: catalog
+- title: Запрос книги
+  text: Хочу вот такую!
+  animal: bunny
+  color: bubble
+  link: request
+- title: Пушкинская карта
+  text: Культура для подростков
+  animal: owl
+  color: lilac
+  id: pushkin-card
+- title: Досуг Шакши
+  text: Куда пойти всей семьёй
+  animal: squirrel
+  color: mint
+  id: shaksha-leisure
+- title: Мы — модельная библиотека
+  text: Как у нас всё устроено
+  animal: fox
+  color: sun
+  id: model-library
+- title: Павлов родник
+  text: Наш родной уголок
+  animal: hedgehog
+  color: coral
+  id: pavlov-spring
+services:
+- icon: 📚
+  text: Книги — домой, на целый срок
+- icon: 🔓
+  text: 'Открытый доступ к фондам: выбирай сам'
+- icon: 🎧
+  text: Печатные, электронные и аудиовизуальные документы
+- icon: 📰
+  text: Большой выбор журналов и газет
+- icon: 🧭
+  text: Помощь и советы библиотекарей
+- icon: ✉️
+  text: Списки литературы — на твою почту
+- icon: ⚖️
+  text: Справочно-правовые системы «Гарант» и «Консультант+»
+- icon: 🔁
+  text: Продлить книгу онлайн
+- icon: 🎬
+  text: Выставки, буктрейлеры, экскурсии
+- icon: 🎉
+  text: Праздники, мастер-классы и встречи
+news:
+  article-276:
+    tag: safety
+    animal: owl
+    color: lilac
+    opacity: 40
+  article-275:
+    tag: region
+    animal: fox
+    color: sun
+    opacity: 50
+  article-274:
+    tag: books
+    animal: owl
+    color: sky
+    opacity: 40
+  article-271:
+    tag: region
+    animal: squirrel
+    color: mint
+    opacity: 40
+  article-272:
+    tag: region
+    animal: cat
+    color: bubble
+    opacity: 40
+  article-267:
+    tag: books
+    animal: cat
+    color: sun
+    opacity: 50
+  article-253:
+    tag: nature
+    animal: squirrel
+    color: mint
+    opacity: 40
+  article-240:
+    tag: nature
+    animal: hedgehog
+    color: sky
+    opacity: 40
+  article-238:
+    tag: nature
+    animal: bunny
+    color: bubble
+    opacity: 40
+  article-98:
+    tag: nature
+    animal: bunny
+    color: lilac
+    opacity: 40
+  article-63:
+    tag: books
+    animal: cat
+    color: sun
+    opacity: 50
+  article-251:
+    tag: summer
+    animal: fox
+    color: coral
+    opacity: 30
+  article-250:
+    tag: summer
+    animal: squirrel
+    color: mint
+    opacity: 40
+  article-249:
+    tag: summer
+    animal: hedgehog
+    color: sky
+    opacity: 40
+  article-269:
+    tag: safety
+    animal: owl
+    color: lilac
+    opacity: 40
+news_tags:
+  all: Всё подряд
+  books: 📚 Книги и авторы
+  nature: 🌲 Природа и зверята
+  region: 🏔️ Родной край
+  summer: ☀️ Лето
+  safety: 🛡️ Права и безопасность

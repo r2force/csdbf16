@@ -1,0 +1,28 @@
+{% macro animal(name, class='', asleep=false) -%}
+<svg viewBox="0 0 200 200" overflow="visible" class="animal {{ class }}{% if asleep %} asleep{% endif %}" aria-hidden="true" focusable="false">
+  {% include 'partials/animals/' ~ name ~ '.html.j2' %}
+</svg>
+{%- endmacro %}
+
+{% macro pet(name, class='', asleep=false, silent=false) -%}
+<div class="pet {{ class }}">
+  <button type="button" class="pet-button" disabled data-pet="{{ name }}" aria-label="{{ {'cat': 'Погладить котика', 'squirrel': 'Погладить белочку', 'fox': 'Погладить лисёнка', 'hedgehog': 'Погладить ёжика', 'bunny': 'Погладить зайку', 'owl': 'Погладить сову'}[name] }}">
+    <span>{{ animal(name, '', asleep) }}</span>
+  </button>
+  {% if not silent %}<span class="pet-reply" role="status"></span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro section_title(kicker, title) -%}
+<div class="section-title">
+  <p>{{ kicker }}</p>
+  <h2>{{ title }}</h2>
+</div>
+{%- endmacro %}
+
+{% macro live_status(class='') -%}
+<span class="live-status {{ class }}" data-live-status>
+  <span class="status-dot" aria-hidden="true"></span>
+  <span data-status-text>Режим работы библиотеки</span>
+</span>
+{%- endmacro %}

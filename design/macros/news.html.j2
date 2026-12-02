@@ -1,0 +1,17 @@
+{% from 'macros/library.html.j2' import animal %}
+{% macro filters(tags, archive=false) -%}
+<div class="news-filters" role="group" aria-label="Фильтр новостей" data-news-filters hidden>
+  {% for key, label in tags.items() %}
+  <button type="button" class="chip" data-filter="{{ key }}" aria-pressed="{{ 'true' if key == 'all' else 'false' }}">{{ label }}</button>
+  {% endfor %}
+  {% if archive %}<button type="button" class="chip" data-filter="other" aria-pressed="false">Другие новости</button>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro card(news, style, tags, heading="h3") -%}
+<a href="{{ url_for(news.id) }}" class="sticker news-card tilt" data-tilt="6" data-news-card="{{ style.tag }}" style="--card-color: color-mix(in srgb, var(--{{ style.color }}) {{ style.opacity }}%, transparent)">
+  <span class="news-tag">{{ tags.get(style.tag, 'Новости') }}</span>
+  <{{ heading }}>{{ news.title }}</{{ heading }}>
+  {{ animal(style.animal, 'news-animal') }}
+</a>
+{%- endmacro %}
