@@ -97,12 +97,21 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         raise ValueError(f"Incomplete source URL coverage or duplicate rows. Missing {missing}, unexpected {extra}")
 
     manifest = json.loads((output / "_afcms/manifest.json").read_text(encoding="utf-8"))
+    expected_ids = {row["target_id"] for row in rows}
+    published_pages = manifest["pages"]
+    missing_ids = sorted(expected_ids - published_pages.keys())
+    extra_pages = sorted(
+        (page_id, page["url"]) for page_id, page in published_pages.items() if page_id not in expected_ids
+    )
+    if missing_ids or extra_pages:
+        raise ValueError(f"Published pages differ from the URL map. Missing IDs: {missing_ids}; extra pages: {extra_pages}")
+
     site = yaml.safe_load((root / "site.yml").read_text(encoding="utf-8"))["site"]
     prefix = urlsplit(site["base_url"]).path.rstrip("/")
     targets = {}
     for row in rows:
         page_id, route = row["target_id"], row["target_route"]
-        if manifest["pages"].get(page_id, {}).get("url") != prefix + route:
+        if published_pages[page_id]["url"] != prefix + route:
             raise ValueError(f"Route mismatch for {row['source_url']}: {page_id}, {route}")
         if page_id not in targets:
             page_file = output / route.strip("/") / "index.html"
