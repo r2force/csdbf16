@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 case "${1:-}" in
-  ""|--current-env) ;;
-  *) printf 'Usage: %s [--current-env]\n' "$0" >&2; exit 2 ;;
+  ""|--current-env|--download-only) ;;
+  *) printf 'Usage: %s [--current-env|--download-only]\n' "$0" >&2; exit 2 ;;
 esac
 
 PYTHON="${PYTHON:-python3.12}"
@@ -16,12 +16,18 @@ if sys.version_info < (3, 12):
     raise SystemExit("AFCMS requires Python 3.12 or newer")
 PY
 
-WHEEL='migration/vendor/afcms-0.1.0-py3-none-any.whl'
-URL='https://github.com/r2force/AFCMS/releases/download/v0.1.0/afcms-0.1.0-py3-none-any.whl'
-EXPECTED='53cf903fb89bfdf242e65e76e5761c7d04ba14635925084a8516f1bcf7092a22'
+RELEASE='0.2.0'
+WHEEL="migration/.cache/afcms-$RELEASE/afcms-$RELEASE-py3-none-any.whl"
+URL="https://github.com/r2force/AFCMS/releases/download/v$RELEASE/${WHEEL##*/}"
+EXPECTED='ca3e9039fa321494899c50dbd126bc8655f45fd9a494bab1a2801088e72b6b79'
+
+if [[ $(cat afcms-version.txt) != "$RELEASE" ]]; then
+  printf 'afcms-version.txt differs from the pinned wheel\n' >&2
+  exit 1
+fi
 
 verify_wheel() {
-  "$PYTHON" - "$1" "$EXPECTED" <<'PY'
+  "$PYTHON" - "$1" "$EXPECTED" >&2 <<'PY'
 from hashlib import sha256
 from pathlib import Path
 from sys import argv
@@ -39,13 +45,14 @@ else
   mkdir -p "$(dirname "$WHEEL")"
   temporary_wheel=$(mktemp "$WHEEL.XXXXXX")
   trap 'rm -f "$temporary_wheel"' EXIT
-  curl -fL --retry 3 "$URL" -o "$temporary_wheel"
+  curl -fsSL --retry 3 --max-time 180 "$URL" -o "$temporary_wheel"
   verify_wheel "$temporary_wheel"
   mv "$temporary_wheel" "$WHEEL"
 fi
 
-if [[ ! -f migration/vendor/afcms-requirements.lock ]]; then
-  "$PYTHON" migration/tools/extract_afcms_wheel_docs.py
+if [[ "${1:-}" == --download-only ]]; then
+  printf '%s/%s\n' "$PWD" "$WHEEL"
+  exit 0
 fi
 "$PYTHON" - "$WHEEL" <<'PY'
 from pathlib import Path
@@ -57,8 +64,6 @@ with ZipFile(argv[1]) as wheel:
 for name in ("requirements.lock", "migration/vendor/afcms-requirements.lock"):
     if Path(name).read_bytes() != locked:
         raise SystemExit(f"Dependency lock differs from the verified AFCMS wheel: {name}")
-if Path("afcms-version.txt").read_text().strip() != "0.1.0":
-    raise SystemExit("afcms-version.txt differs from the pinned wheel")
 PY
 
 if [[ "${1:-}" != --current-env ]]; then
@@ -69,4 +74,4 @@ fi
 "$PYTHON" -m pip install --no-deps --force-reinstall "$WHEEL"
 version=$("$PYTHON" -m afcms --version)
 printf '%s\n' "$version"
-[[ "$version" == 'afcms 0.1.0' ]]
+[[ "$version" == "afcms $RELEASE" ]]

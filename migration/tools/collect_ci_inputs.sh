@@ -6,21 +6,10 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 OUT=${1:-"$ROOT/migration/.cache/source-snapshot"}
 mkdir -p "$OUT/vendor" "$OUT/provided-images"
 
-WHEEL_URL='https://github.com/r2force/AFCMS/releases/download/v0.1.0/afcms-0.1.0-py3-none-any.whl'
-WHEEL_HASH='53cf903fb89bfdf242e65e76e5761c7d04ba14635925084a8516f1bcf7092a22'
-WHEEL="$OUT/vendor/afcms-0.1.0-py3-none-any.whl"
-wheel_status='not-attempted'
-if command -v curl >/dev/null 2>&1 && curl -fL --retry 2 --max-time 180 "$WHEEL_URL" -o "$WHEEL"; then
-  actual=$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$WHEEL")
-  if [[ "$actual" == "$WHEEL_HASH" ]]; then
-    wheel_status="verified:$actual"
-  else
-    rm -f "$WHEEL"
-    wheel_status="sha256-mismatch:$actual"
-  fi
-else
-  rm -f "$WHEEL"
-  wheel_status='download-failed'
+wheel_status='wheel-unavailable'
+if wheel=$(PYTHON="${PYTHON:-python3}" bash "$ROOT/migration/tools/install_afcms.sh" --download-only) && cp "$wheel" "$OUT/vendor/"; then
+  actual=$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$wheel")
+  wheel_status="verified:$actual"
 fi
 
 lfs_status='git-lfs-unavailable'

@@ -7,8 +7,9 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
-WHEEL = ROOT / "migration/vendor/afcms-0.1.0-py3-none-any.whl"
-FILE_LIST = ROOT / "migration/reports/wheel-files.txt"
+RELEASE = (ROOT / "afcms-version.txt").read_text(encoding="utf-8").strip()
+WHEEL = ROOT / f"migration/.cache/afcms-{RELEASE}/afcms-{RELEASE}-py3-none-any.whl"
+FILE_LIST = ROOT / f"migration/reports/wheel-files-{RELEASE}.txt"
 LOCK = ROOT / "migration/vendor/afcms-requirements.lock"
 DOC_TOKENS = ("readme", "agents", "skill", "schema", "example", "preset", "workflow")
 LOCK_SUFFIX = "presets/common/requirements.lock"

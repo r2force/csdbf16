@@ -1,5 +1,6 @@
 .idea
 /.tools/
+/.cms/index.json
 /.codebase-memory/
 .DS_Store
 .venv/
