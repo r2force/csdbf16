@@ -100,4 +100,6 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@v4
-      - run: echo "Опубликовано: ${{ steps.pages.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Report the published URL
+        run: |
+          echo "Опубликовано: ${{ steps.pages.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
