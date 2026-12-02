@@ -29,7 +29,7 @@
 
 - Проверенный wheel AFCMS 0.1.0 лежит в `migration/vendor/`; его закреплённый SHA-256 проверяется при установке.
 - `migration/scripts/materialize_snapshot.py` и workflow `.github/workflows/materialize-source-content.yml` готовят AFCMS editorial preset во временном каталоге средствами wheel, сохраняют существующие `AGENTS.md` и `.gitignore`, заменяют только демонстрационные content/data, создают статьи/изображения, url map и source inventories. Одна ссылка на непереносимый PDF в статье (source `/../images/23.12.2015/01.pdf`) оставлена абсолютной на исходный домен и зафиксирована в link audit.
-- Перед публикацией workflow запускает `afcms validate`, `afcms check` и `afcms build` на Python 3.12. Результат автоматического materialization workflow пока не подтверждён.
+- Перед публикацией workflow запускает `afcms validate`, `afcms check` и `afcms build` на Python 3.12. Run [`46810289844`](https://github.com/r2force/csdbf16/actions/runs/46810289844) выполнил все три команды и опубликовал контент коммитом `2b6f918`; run [`46810691999`](https://github.com/r2force/csdbf16/actions/runs/46810691999) подтвердил идемпотентность и сохранил artifact собранного сайта.
 
 ## Ограничения и дальнейшая передача
 
@@ -42,6 +42,6 @@
 
 - `python3 -m unittest discover -s migration/tests -v`: 9 тестов PASS (URL encoding, semantic capture, image signatures, srcset, HTTPS fallback, candidate parser, image/link HTML rewriting, empty alt without invented text, preserving unmigrated same-host PDF links).
 - Материализатор прошёл smoke run во временном каталоге на полном snapshot: 221 статья в архивном listing-порядке, 409 downloaded article-image assets, одна same-host PDF-ссылка сохранена на исходном домене и внесена в audit, 14 source images без `alt`. Целевой репозиторий локально не материализован.
-- В CI run `46738475525` AFCMS `validate`, `check` и `build` завершились успешно; публикационный шаг не прошёл staged whitespace check из-за лишней пустой строки в `site.yml`. Исправление проверено в изолированном git smoke tree; повторный CI результат ожидается.
+- В CI run `46738475525` AFCMS `validate`, `check` и `build` завершились успешно; публикационный шаг не прошёл staged whitespace check из-за лишней пустой строки в `site.yml`. Нарушение LF исправлено, публикация дополнительно падала на push из-за preset workflow-файлов; после их исключения из generated commit run `46810289844` прошёл и запушил контент. В сборке остаются только предупреждения W701 (нет SEO-описаний), W709 (неиспользуемые preset-компоненты) и W705 (один дубликат изображения).
 - `python3 -m py_compile migration/scripts/snapshot_source.py migration/scripts/analyze_source_snapshot.py migration/scripts/materialize_snapshot.py`: PASS.
 - `git diff --check`: PASS.
