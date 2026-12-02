@@ -139,7 +139,9 @@ jobs:
       - name: Publish generated content on the active Arena branch
         env:
           EXPECTED_REF: refs/heads/arena/82b2fadf-csdbf16
+        shell: bash
         run: |
+          set -euxo pipefail
           if [[ "$GITHUB_REF" != "$EXPECTED_REF" ]]; then
             echo "Refusing to publish migration outside the active Arena branch: $GITHUB_REF" >&2
             exit 1
