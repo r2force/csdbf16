@@ -53,6 +53,21 @@ def semantic_tags(body):
         yield node.tag
 
 
+def verify_article_structure(original, content, url):
+    original_tags = list(semantic_tags(original))
+    built_tags = list(semantic_tags(content))
+    if next(original.iter("br"), None) is not None:
+        # Source line breaks may become paragraph boundaries during cleanup.
+        original_tags = [tag for tag in original_tags if tag != "p"]
+        built_tags = [tag for tag in built_tags if tag != "p"]
+        source_paragraphs = " ".join(filter(None, (text(p) for p in original.iter("p"))))
+        built_paragraphs = " ".join(filter(None, (text(p) for p in content.iter("p"))))
+        if source_paragraphs != built_paragraphs:
+            raise ValueError(f"Paragraph text differs at {url}")
+    if original_tags != built_tags:
+        raise ValueError(f"Semantic HTML sequence differs at {url}")
+
+
 def remove(parent, position, replacement=""):
     node = list(parent)[position]
     remainder = replacement + (node.tail or "")
@@ -195,10 +210,11 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
             original = next(node for node in parse(markup).iter() if "item-page" in classes(node))
         source_title = cleaned_body(original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()))
         built_title = cleaned_body(content, url, {}, {"h1"})
+        for line_break in original.iter("br"):
+            line_break.tail = " " + (line_break.tail or "")
         if source_title != built_title or text(original) != text(content):
             raise ValueError(f"Normalized title or body text differs at {url}")
-        if list(semantic_tags(original)) != list(semantic_tags(content)):
-            raise ValueError(f"Semantic HTML sequence differs at {url}")
+        verify_article_structure(original, content, url)
 
         for source_image, built_image in zip(original.iter("img"), content.iter("img"), strict=True):
             source_image_url = normalize(source_image.get("src", ""), url, same_host=False)

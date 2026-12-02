@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from verify_migration import parse, semantic_tags, verify
+from verify_migration import parse, semantic_tags, verify, verify_article_structure
 
 
 class VerifyMigrationTests(unittest.TestCase):
@@ -17,6 +17,13 @@ class VerifyMigrationTests(unittest.TestCase):
             '<table><tbody><tr><td></td></tr></tbody></table>'
         )
         self.assertEqual(list(semantic_tags(content)), ["p", "p", "a", "table", "tbody", "tr", "td"])
+
+    def test_verify_article_structure_accepts_breaks_as_paragraph_boundaries(self):
+        source = parse('<p>Первая строка<br> Вторая строка <a href="/target">ссылка</a></p>')
+        built = parse('<p>Первая строка</p><p>Вторая строка <a href="/target">ссылка</a></p>')
+        verify_article_structure(source, built, "https://example.test/")
+        with self.assertRaisesRegex(ValueError, "Semantic HTML sequence differs"):
+            verify_article_structure(source, parse('<p>Первая строка Вторая строка ссылка</p>'), "https://example.test/")
 
     def test_rejects_published_page_outside_url_map(self):
         with TemporaryDirectory() as directory:

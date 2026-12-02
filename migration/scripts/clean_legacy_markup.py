@@ -27,6 +27,7 @@ LEGACY_CLASSES = {
     "apple-converted-space", "western", "img-fulltext-right",
 }
 NBSP_ENTITY = re.compile(r"&(?:nbsp|#0*160|#[xX]0*[aA]0);")
+QUOTE_ENTITY = "&quot;"
 LEGACY_TEXT = re.compile(r"\u00a0|\{(?:loadposition|loadmodule(?:id)?)(?:\s+[^{}\r\n]+)?\}", re.IGNORECASE)
 PRESENTATION = {"style", "font-size", "align", "valign", "bgcolor", "border", "cellpadding", "cellspacing"}
 TABLE_ELEMENTS = {"table", "col", "colgroup", "td", "th", "tr"}
@@ -37,6 +38,9 @@ EMPTY_WRAPPERS = INLINE_WRAPPERS | {"div", "p"}
 REDUNDANT_WRAPPERS = INLINE_WRAPPERS | {"div"}
 PLAIN_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)
 TRAILING_SPACE = re.compile(r"[ \t]+(?=\r?\n?\Z)")
+HORIZONTAL_SPACE = re.compile(r"[ \t]{2,}|\t")
+TEXT_BLOCKS = {"div", "p", "dd", "dt", "figcaption", "h1", "h2", "h3", "h4", "h5", "h6"}
+PREFORMATTED = {"pre", "code", "textarea", "script", "style"}
 
 
 class SourceParser(HTMLParser):
@@ -86,6 +90,19 @@ class LegacyMarkup(SourceParser):
                 self.edits.append((start + attr.start(), start + attr.end(), ""))
             elif key == "class" and attr[2]:
                 self.clean_classes(start, attr)
+            elif attr[2] and QUOTE_ENTITY in attr[2]:
+                self.clean_quotes(start, attr)
+
+    def clean_quotes(self, start: int, attr: re.Match) -> None:
+        begin, end = (start + offset for offset in attr.span(2))
+        value = self.source[begin:end]
+        if value.startswith("'"):
+            value = value.replace(QUOTE_ENTITY, '"')
+        elif value.startswith('"') and "'" not in value:
+            value = "'" + value[1:-1].replace(QUOTE_ENTITY, '"') + "'"
+        else:
+            value = value.replace(QUOTE_ENTITY, "&#34;")
+        self.edits.append((begin, end, value))
 
     def clean_classes(self, start: int, attr: re.Match) -> None:
         value_start, value_end = attr.span(2)
@@ -130,8 +147,57 @@ class LegacyMarkup(SourceParser):
         match = NBSP_ENTITY.match(self.scan, start)
         if match:
             self.edits.append((start, match.end(), " "))
+        elif name == "quot" and self.scan.startswith(QUOTE_ENTITY, start):
+            self.edits.append((start, start + len(QUOTE_ENTITY), '"'))
 
     handle_charref = handle_entityref
+
+
+class BreakMarkup(SourceParser):
+    def __init__(self, source: str, scan: str) -> None:
+        super().__init__(scan)
+        self.source = source
+        self.stack: list[tuple[str, bool]] = []
+        self.edits: list[tuple[int, int, str]] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "br":
+            self.replace_break(attrs)
+        elif tag not in VOID:
+            self.stack.append((tag, bool(attrs)))
+
+    def handle_startendtag(self, tag, attrs):
+        if tag == "br":
+            self.replace_break(attrs)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                return
+
+    def replace_break(self, attrs) -> None:
+        start = self.source_offset()
+        markup = self.get_starttag_text()
+        inline = []
+        replacement = "\n"
+        for tag, has_attrs in reversed(self.stack):
+            if has_attrs:
+                break
+            if tag in {"p", "div"}:
+                tags = [*inline, tag]
+                replacement = "".join(f"</{name}>" for name in tags) + "\n" + "".join(
+                    f"<{name}>" for name in reversed(tags)
+                )
+                break
+            if tag not in INLINE_WRAPPERS:
+                break
+            inline.append(tag)
+        if attrs:
+            attr_start = start + TAG_NAME.match(markup).end()
+            raw_attrs = self.source[attr_start:start + len(markup) - 1].removesuffix("/")
+            replacement = f"<span{raw_attrs}></span>" + replacement
+        self.edits.append((start, start + len(markup), replacement))
 
 
 @dataclass
@@ -160,6 +226,17 @@ class ContainerMarkup(SourceParser):
     def handle_startendtag(self, tag, attrs):
         # Leave self-closing nodes in the surrounding source.
         pass
+
+    def handle_data(self, data):
+        if not self.stack or any(item.tag in PREFORMATTED for item in self.stack):
+            return
+        start = self.source_offset()
+        for space in HORIZONTAL_SPACE.finditer(data):
+            if (space.start() and data[space.start() - 1] in "\r\n"
+                    or space.end() < len(data) and data[space.end()] in "\r\n"):
+                continue
+            self.output[start + space.start()] = " "
+            self.erase(start + space.start() + 1, start + space.end())
 
     def handle_endtag(self, tag):
         for index in range(len(self.stack) - 1, -1, -1):
@@ -190,6 +267,10 @@ class ContainerMarkup(SourceParser):
                 and not body[:child.start - item.opening_end].strip()
                 and not body[child.end - item.opening_end:].strip()):
             self.erase_tags(child)
+        if tag in TEXT_BLOCKS and not any(parent.tag in PREFORMATTED for parent in self.stack):
+            body = "".join(self.visible[item.opening_end:item.closing_start])
+            self.erase(item.opening_end, item.closing_start - len(body.lstrip(" \t")))
+            self.erase(item.opening_end + len(body.rstrip(" \t")), item.closing_start)
         if self.stack:
             self.stack[-1].last_child = item
 
@@ -239,18 +320,25 @@ def clean_markup(source: str, *, markdown: bool = False) -> str:
     parser.close()
     if parser.style_start is not None:
         raise ValueError("Unclosed <style> block")
-
-    parts = []
-    previous = 0
-    for start, end, replacement in parser.edits:
-        parts.extend((source[previous:start], replacement))
-        previous = end
-    parts.append(source[previous:])
-    cleaned = "".join(parts)
+    cleaned = apply_edits(source, parser.edits)
+    breaks = BreakMarkup(cleaned, masked_markup(cleaned, markdown))
+    breaks.feed(breaks.scan)
+    breaks.close()
+    cleaned = apply_edits(cleaned, breaks.edits)
     containers = ContainerMarkup(cleaned, masked_markup(cleaned, markdown))
     containers.feed(containers.scan)
     containers.close()
     return containers.render()
+
+
+def apply_edits(source: str, edits: list[tuple[int, int, str]]) -> str:
+    parts = []
+    previous = 0
+    for start, end, replacement in edits:
+        parts.extend((source[previous:start], replacement))
+        previous = end
+    parts.append(source[previous:])
+    return "".join(parts)
 
 
 def clean_page(source: str, *, markdown: bool) -> str:

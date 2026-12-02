@@ -71,13 +71,48 @@ class CleanLegacyMarkupTests(unittest.TestCase):
         )
         expected = (
             '<div class="item-page">\n'
-            '<p>А Б <span>В</span><br><br>Г</p>\n'
+            '<p>А Б <span>В</span></p>\n<p>Г</p>\n'
             '<p>Повтор</p><p>Повтор</p>\n'
             '<div id="anchor"></div><span aria-hidden="true"></span>\n'
             '<table><tr><td></td></tr></table>\n'
             '<div>{{ component("gallery") }}</div>\n'
             '</div>\n\n'
             '```html\n<div><div><p></p></div></div>\n```\n'
+        )
+        self.assertEqual(clean_page(source, markdown=True), expected)
+        self.assertEqual(clean_page(expected, markdown=True), expected)
+
+    def test_replaces_breaks_and_normalizes_quote_entities(self):
+        source = (
+            '<div class="item-page">\n'
+            '<p>&quot;А&quot;<strong>Б<br/>В</strong><br id="here">Г</p>\n'
+            '<img alt="Презентация &quot;Родник&quot;" src="photo.png">\n'
+            '<img alt="&quot;O\'Neil&quot;" src="photo2.png">\n'
+            '</div>\n\n`<br> &quot;`\n'
+        )
+        expected = (
+            '<div class="item-page">\n'
+            '<p>"А"<strong>Б</strong></p>\n'
+            '<p><strong>В</strong><span id="here"></span></p>\n<p>Г</p>\n'
+            '<img alt=\'Презентация "Родник"\' src="photo.png">\n'
+            '<img alt="&#34;O\'Neil&#34;" src="photo2.png">\n'
+            '</div>\n\n`<br> &quot;`\n'
+        )
+        self.assertEqual(clean_page(source, markdown=True), expected)
+        self.assertEqual(clean_page(expected, markdown=True), expected)
+
+    def test_collapses_redundant_spaces_in_html_text(self):
+        source = (
+            '<div class="item-page">\n'
+            '<p>  Обычный   текст <strong>со\tсловами</strong> <code>А   Б</code>   </p>\n'
+            '             </div>\n\n'
+            '- Пункт\n  - Подпункт с `А   Б`\n'
+        )
+        expected = (
+            '<div class="item-page">\n'
+            '<p>Обычный текст <strong>со словами</strong> <code>А   Б</code></p>\n'
+            '</div>\n\n'
+            '- Пункт\n  - Подпункт с `А   Б`\n'
         )
         self.assertEqual(clean_page(source, markdown=True), expected)
         self.assertEqual(clean_page(expected, markdown=True), expected)
