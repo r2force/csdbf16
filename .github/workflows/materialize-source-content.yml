@@ -149,7 +149,7 @@ jobs:
             exit 1
           fi
           for path in \
-            .agents .cms .github/workflows README.md afcms-version.txt \
+            .agents .cms README.md afcms-version.txt \
             assets components content data design migration/link-audit.csv \
             migration/materialization-report.json migration/source-image-map.csv \
             migration/source-inventory.json migration/source-taxonomy.json \
@@ -163,6 +163,7 @@ jobs:
               git add -A -- "$path"
             fi
           done
+          echo 'The pinned preset workflow YAML files are intentionally excluded from this GITHUB_TOKEN commit; they will be added separately with the authenticated repository connection.' >> "$GITHUB_STEP_SUMMARY"
           git diff --cached --check -- content data assets migration/link-audit.csv migration/materialization-report.json migration/source-image-map.csv migration/source-inventory.json migration/source-taxonomy.json migration/url-map.csv site.yml
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
