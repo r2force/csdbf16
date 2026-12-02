@@ -35,7 +35,7 @@
   --sky: #003f82;
 }
 
-.low-vision body { background: var(--paper); line-height: 1.65; }
+.low-vision body { background: var(--paper); line-height: 1.65; overflow-wrap: anywhere; }
 .low-vision :is(*, *::before, *::after) {
   animation: none !important;
   transition: none !important;

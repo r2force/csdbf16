@@ -31,6 +31,7 @@ if path := os.environ.get("GITHUB_OUTPUT"):
 print(result["output_dir"])
 PY
 )
+"$site_python" scripts/check_site_preferences.py --output "$output_dir"
 if [[ -n "${MIGRATION_SOURCE_SNAPSHOT:-}" ]]; then
   "$site_python" migration/scripts/verify_migration.py --output "$output_dir" --source-snapshot "$MIGRATION_SOURCE_SNAPSHOT"
 else
