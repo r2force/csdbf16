@@ -16,6 +16,11 @@ menu_ids:
 unavailable_images:
   https://csdbf16.ufacsdb.ru/images/noConflict.jpg: HTTP 404 in the snapshot and on the source site
 
+# GET on 2026-12-02 returned 404 for these two addresses of the same PDF.
+unavailable_links:
+  - https://csdbf16.ufacsdb.ru/images/23.12.2015/01.pdf
+  - http://csdb.ufanet.ru/images/23.12.2015/01.pdf
+
 contact_email:
   address: ufacsdb@gmail.com
   archived_fallback: Этот адрес электронной почты защищен от спам-ботов. У вас должен быть включен JavaScript для просмотра.

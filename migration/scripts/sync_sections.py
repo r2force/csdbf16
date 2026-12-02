@@ -322,6 +322,7 @@ def sync(snapshot: Path, root: Path) -> dict:
             unavailable_images=frozenset(item["image_url"] for item in missing),
             title_tag=article["heading"].tag,
             external_link_overrides=config["external_link_overrides"],
+            unavailable_links=frozenset(config.get("unavailable_links", ())),
         )
         if article["id"] == "contacts":
             fallback = config["contact_email"]["archived_fallback"]

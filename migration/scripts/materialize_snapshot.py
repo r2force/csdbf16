@@ -70,6 +70,7 @@ def transform_article_html(
     unavailable_images: frozenset[str] = frozenset(),
     title_tag: str = "h2",
     external_link_overrides: dict[str, str] | None = None,
+    unavailable_links: frozenset[str] = frozenset(),
 ) -> str:
     root = clone_node(container)
     title_removed = False
@@ -135,7 +136,10 @@ def transform_article_html(
         if node.tag == "a" and node.attrs.get("href"):
             raw = node.attrs["href"]
             image_url = normalize(raw, source_url, same_host=False)
-            if image_url in image_targets:
+            if image_url in unavailable_links:
+                node.tag = "span"
+                del node.attrs["href"]
+            elif image_url in image_targets:
                 node.attrs["href"] = jinja_token(
                     token_map,
                     f"{{{{ asset_url({jinja_string(image_targets[image_url])}) }}}}",
@@ -301,6 +305,8 @@ def materialize(snapshot: Path, site_root: Path) -> dict:
         import yaml
     except ImportError as error:
         raise RuntimeError("PyYAML from the AFCMS 0.1.0 lock is required") from error
+    source_config = yaml.safe_load((ROOT / "migration/config/source-sections.yml").read_text(encoding="utf-8"))
+    unavailable_links = frozenset(source_config.get("unavailable_links", ()))
     config_path = site_root / "site.yml"
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     config.setdefault("build", {})["markdown_html"] = True
@@ -373,6 +379,7 @@ def materialize(snapshot: Path, site_root: Path) -> dict:
             news_id=news_id,
             token_map=token_map,
             unresolved_links=unresolved_for_article,
+            unavailable_links=unavailable_links,
         )
         link_audit.extend(unresolved_for_article)
         page_id = article_ids[source_id]

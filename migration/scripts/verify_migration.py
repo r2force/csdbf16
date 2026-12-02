@@ -50,7 +50,7 @@ def remove(parent, position, replacement=""):
     parent.remove(node)
 
 
-def cleaned_body(body, url, unavailable, headings):
+def cleaned_body(body, url, unavailable, headings, unavailable_links=()):
     heading = next((node for node in body.iter() if node.tag in headings and text(node)), None)
     if heading is None:
         raise ValueError(f"Missing article heading at {url}")
@@ -60,6 +60,9 @@ def cleaned_body(body, url, unavailable, headings):
                 remove(parent, position)
             elif child.tag == "img" and normalize(child.get("src", ""), url, same_host=False) in unavailable:
                 remove(parent, position, child.get("alt", ""))
+            elif child.tag == "a" and normalize(child.get("href", ""), url, same_host=False) in unavailable_links:
+                child.tag = "span"
+                child.attrib.pop("href")
     return text(heading)
 
 
@@ -167,7 +170,7 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
             address = email["address"]
             markup = markup.replace(email["archived_fallback"], f'<a href="mailto:{address}">{address}</a>')
             original = next(node for node in parse(markup).iter() if "item-page" in classes(node))
-        source_title = cleaned_body(original, url, unavailable, {"h2", "h1"})
+        source_title = cleaned_body(original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()))
         built_title = cleaned_body(content, url, {}, {"h1"})
         if source_title != built_title or text(original) != text(content):
             raise ValueError(f"Normalized title or body text differs at {url}")

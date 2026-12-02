@@ -49,4 +49,4 @@ MIGRATION_SOURCE_SNAPSHOT=migration/.cache/live-source bash migration/tools/chec
 
 - `source-inventory.json` и `.csv` перечисляют материалы и их исходные связи. `source-taxonomy.json` и `data/source-taxonomy.yml` содержат иерархию исходного меню. Поле `source_menu_item_id` содержит ID пункта Joomla.
 - `url-map.csv` сопоставляет 291 успешный исходный URL. В ней учтены адреса-алиасы и пагинация архива. `source-image-map.csv` перечисляет перенесённые файлы. `reports/section-migration.json` фиксирует недоступные страницы и изображение с HTTP 404.
-- Внешние ссылки перенесены по источнику. Три адреса обновлены до подтверждённых HTTPS-адресов тех же сайтов в `config/source-sections.yml`. Проблемы с PDF, TLS и изображением «Контактов» описаны в [отчёте AFCMS](audit-afcms-2026-12-02.md).
+- Три внешних адреса обновлены до HTTPS-адресов тех же сайтов. В новостях №57 и №58 сняты ссылки на отсутствующий PDF, изображения сохранены. Адреса с подтверждённым HTTP 404 перечислены в `config/source-sections.yml`, чтобы повторный перенос применял то же правило. [Отчёт AFCMS](reports/afcms-0.2.1-audit-2026-12-02.md)
