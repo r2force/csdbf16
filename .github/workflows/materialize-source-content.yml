@@ -141,7 +141,9 @@ jobs:
           EXPECTED_REF: refs/heads/arena/82b2fadf-csdbf16
         shell: bash
         run: |
-          set -euxo pipefail
+          set -Eeuo pipefail
+          trap 'status=$?; printf "::error title=Publish diagnostic::command=%s status=%s ref=%s\\n" "$BASH_COMMAND" "$status" "$GITHUB_REF"; git status --short; git diff --cached --stat; exit "$status"' ERR
+          set -x
           if [[ "$GITHUB_REF" != "$EXPECTED_REF" ]]; then
             echo "Refusing to publish migration outside the active Arena branch: $GITHUB_REF" >&2
             exit 1
@@ -161,7 +163,7 @@ jobs:
               git add -A -- "$path"
             fi
           done
-          git diff --cached --check
+          git diff --cached --check -- content data assets migration/link-audit.csv migration/materialization-report.json migration/source-image-map.csv migration/source-inventory.json migration/source-taxonomy.json migration/url-map.csv site.yml
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
