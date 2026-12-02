@@ -81,13 +81,15 @@ def remove(parent, position, replacement=""):
     parent.remove(node)
 
 
-def cleaned_body(body, url, unavailable, headings, unavailable_links=()):
+def cleaned_body(body, url, unavailable, headings, unavailable_links=(), *, omit_article_info=False):
     heading = next((node for node in body.iter() if node.tag in headings and text(node)), None)
     if heading is None:
         raise ValueError(f"Missing article heading at {url}")
     for parent in list(body.iter()):
         for position, child in reversed(list(enumerate(parent))):
             if child is heading or child.get("id") == "jb-sn" or "pagenav" in classes(child):
+                remove(parent, position)
+            elif omit_article_info and 'article-info' in classes(child):
                 remove(parent, position)
             elif child.tag == "img" and normalize(child.get("src", ""), url, same_host=False) in unavailable:
                 remove(parent, position, child.get("alt", ""))
@@ -135,6 +137,15 @@ def verify_news_cards(document, expected):
     for card in cards:
         if not check_publication_time(card.find('.//time'), expected[card.get('href')]):
             raise ValueError(f"Missing or incorrect publication date on news card {card.get('href')}")
+
+
+def verify_email_reveal(document, address):
+    meta = document.find('.//meta[@name="official-email"]')
+    button = document.find('.//button[@data-email]')
+    exposed = address in text(document) or any(address in value for node in document.iter() for value in node.attrib.values())
+    if meta is None or meta.get('content', '')[::-1] != address or button is None or exposed:
+        raise ValueError('The email reveal control contains a missing or exposed contact address')
+    return button
 
 
 def csv_rows(path):
@@ -210,9 +221,17 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         return config["external_link_overrides"].get(absolute, absolute or raw)
 
     home = parse(targets['home'].read_bytes())
+    verify_email_reveal(home, config['contact_email']['address'])
     rendered_menu = home.find('.//details[@id="site-directory"]/nav/ul')
     original_menu = next(node for node in source_docs[source_home].iter("ul") if "mnu_mainmenu" in classes(node))
-    source_menu = menu_links(original_menu, lambda url: target_href(url, source_home))
+    spring_index = published_pages['pavlov-spring']['url']
+    spring_article = published_pages['article-32']['url']
+
+    def home_menu_href(url):
+        target = target_href(url, source_home)
+        return spring_article if target == spring_index else target
+
+    source_menu = menu_links(original_menu, home_menu_href)
     information = {target_href(url, source_home) for url in (
         'https://csdb.ufanet.ru/content/category/42/99/399/',
         'http://csdb.ufanet.ru/content/view/11069/394/',
@@ -231,6 +250,8 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
             raise ValueError('Missing information links in the main navigation')
         if colleagues in {a.get('href') for a in nav.iter('a')}:
             raise ValueError('The colleagues link belongs in the path card')
+        if nav.find(f'.//a[@href="{spring_article}"]') is None:
+            raise ValueError('Pavlov Spring navigation must open the article directly')
     cards = home.find('.//div[@class="card-grid path-grid"]')
     if cards is None or colleagues not in {a.get('href') for a in cards.iter('a')}:
         raise ValueError('Missing the colleagues path card')
@@ -283,7 +304,16 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
             address = email["address"]
             markup = markup.replace(email["archived_fallback"], f'<a href="mailto:{address}">{address}</a>')
             original = next(node for node in parse(markup).iter() if "item-page" in classes(node))
-        source_title = cleaned_body(original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()))
+            button = verify_email_reveal(output_dom, address)
+            button.tag = 'a'
+            button.attrib.clear()
+            button.set('href', f'mailto:{address}')
+            button.text = address
+            for parent in content.iter():
+                for position, child in reversed(list(enumerate(parent))):
+                    if child.tag == 'noscript' and 'data-email-fallback' in child.attrib:
+                        remove(parent, position)
+        source_title = cleaned_body(original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()), omit_article_info=page_id == 'article-32')
         if page_id == 'article-114':
             remove_escaped_editor_tags(original)
         heading = content.find("header/h1")

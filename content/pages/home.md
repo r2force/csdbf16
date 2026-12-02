@@ -16,7 +16,7 @@ seo:
   - [Режим работы](</work/hours/>)
   - [Услуги](</work/services/>)
   - [Пушкинская карта](</work/pushkin-card/>)
-- [Павлов родник](</pavlov-spring/>)
+- [Павлов родник](</articles/pavlov-spring/32/>)
 - [Контакты](</contacts/>)
 - [Электронный каталог](<https://cgdb.ufacsdb.ru/component/option,com_wrapper/Itemid,235/>)
 - [Запрос книги](<https://forms.yandex.ru/u/68cb943b49363926fd5c2e25/>)

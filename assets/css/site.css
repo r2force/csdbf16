@@ -239,8 +239,6 @@ button { color: inherit; font: inherit; }
 .free-services { position: relative; padding: 2rem; background: var(--sun); text-align: center; }
 .free-services > div:first-child { font: 700 3rem/1 var(--display); }
 .free-services .wavy { display: block; margin-top: .5rem; overflow-wrap: anywhere; }
-.free-services p { margin-top: 1.5rem; font-weight: 600; }
-.free-services p strong { display: block; margin-block: .25rem; color: var(--coral); font: 700 3rem/1 var(--display); }
 .free-services .pet { width: 9rem; margin: 1.5rem auto 0; }
 .services-star { position: absolute; top: -1.5rem; right: -1.25rem; display: grid; width: 5rem; height: 5rem; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: var(--mint); font-size: 1.875rem; }
 .service-list { display: grid; gap: 1rem; }
@@ -284,16 +282,19 @@ button { color: inherit; font: inherit; }
 .contact-card dd a { font-weight: 700; text-decoration: none; }
 .contact-card dd a:hover { text-decoration: underline; }
 .contact-phone { font-size: 1.125rem; }
+.email-reveal { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .2rem .6rem; border: 1px solid #cdb9a9; border-radius: .65rem; background: var(--cream); font-weight: 800; text-decoration: none; }
+button.email-reveal { cursor: pointer; }
+button.email-reveal:hover { background: #ffedc8; }
 .contact-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 .contact-actions .btn { padding-block: .5rem; font-size: .875rem; line-height: 1.25rem; }
-.contact-map { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #dff3d3; }
-.map-landscape { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map-marker { position: absolute; top: 22%; left: 53%; translate: -50%; }
-.map-pin { position: relative; animation: float-pin 1.6s ease-in-out infinite; }
-.map-pin span { display: grid; width: 4rem; height: 4rem; place-items: center; background: var(--coral); border: 3px solid var(--ink); border-radius: 50%; rotate: -6deg; }
+.contact-map { position: relative; isolation: isolate; aspect-ratio: 4 / 3; overflow: hidden; background: #fff4df; }
+.contact-map .map-view, .map-fallback { position: absolute; inset: 0; }
+.map-fallback { display: grid; place-items: center; }
+.map-marker { width: 4rem; height: 4.5rem; }
+.map-pin { display: grid; position: relative; width: 4rem; height: 4rem; place-items: center; background: var(--coral); border: 3px solid var(--ink); border-radius: 50%; }
 .map-pin .animal { width: 3rem; }
-.map-pin::after { content: ''; position: absolute; top: 100%; left: 50%; width: 1rem; height: 1rem; margin-top: -.5rem; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); background: var(--coral); transform: translateX(-50%) rotate(45deg); }
-.map-marker p { margin-top: .75rem; padding: .25rem .75rem; border: 3px solid var(--ink); border-radius: 999px; background: white; font: 700 .75rem/1rem var(--display); white-space: nowrap; }
+.map-pin::after { content: ''; position: absolute; bottom: -.45rem; left: 50%; width: .9rem; height: .9rem; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); background: var(--coral); transform: translateX(-50%) rotate(45deg); }
+.map-marker p { position: absolute; top: calc(100% + .4rem); left: 50%; transform: translateX(-50%); padding: .3rem .65rem; border: 2px solid var(--ink); border-radius: 999px; background: white; color: var(--ink); font: 700 .75rem/1rem var(--display); white-space: nowrap; }
 .site-footer { position: relative; margin-top: 2.5rem; overflow: hidden; }
 .footer-animals { display: flex; height: 7rem; align-items: end; justify-content: space-around; padding-inline: 1.5rem; }
 .footer-animals > div { width: 16%; max-width: 6rem; transform: translateY(34%); transition: transform .3s; }
@@ -320,6 +321,16 @@ button { color: inherit; font: inherit; }
 .reading-content { max-width: 56rem; margin-inline: auto; padding: clamp(1.125rem, 4vw, 2.75rem); font-size: 1.125rem; line-height: 1.7; overflow-wrap: anywhere; }
 .reading-content :is(p, ul, ol, dl, blockquote, figure, h2, h3, h4) { max-width: 70ch; margin: 0 auto 1.15rem; }
 .reading-content :is(h2, h3, h4) { line-height: 1.3; }
+.reading-content .poem {
+  max-width: 42rem;
+  margin: 1.5rem auto;
+  padding: .8rem clamp(.75rem, 3vw, 1.5rem);
+  border-inline-start: 3px solid #c78b51;
+  border-radius: .25rem .8rem .8rem .25rem;
+  background: #fff4df;
+  font: italic clamp(1rem, 2.8vw, 1.35rem)/1.72 Georgia, 'Times New Roman', serif;
+}
+.reading-content .poem p { margin: 0; }
 .reading-content :is(ul, ol) li + li { margin-top: .45rem; }
 .reading-content :is(ul, ol) { padding-left: 1.35em; }
 .reading-content ul { list-style: disc; }
@@ -412,7 +423,6 @@ body:has(.calm-page) .site-avatar .animal * { animation: none; }
 }
 
 @keyframes float { 50% { transform: translateY(-10px); } }
-@keyframes float-pin { 50% { transform: translateY(-14px); } }
 @keyframes hop {
   20% { transform: scale(1.12, .86); }
   45% { transform: translateY(-26px) scale(.94, 1.1); }

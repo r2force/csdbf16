@@ -73,6 +73,37 @@ for (const section of document.querySelectorAll('[data-news]')) {
 const hours = document.querySelector('[data-hours]');
 if (hours) mountHours(hours);
 
+const encodedEmail = document.querySelector('meta[name="official-email"]')?.content;
+if (encodedEmail) {
+  for (const button of document.querySelectorAll('[data-email]')) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const address = [...encodedEmail].reverse().join('');
+      const link = document.createElement('a');
+      link.className = button.className;
+      link.href = `mailto:${address}`;
+      link.textContent = address;
+      button.replaceWith(link);
+      link.focus();
+    }, {once: true});
+  }
+}
+
+const contactMap = document.querySelector('[data-contact-map]');
+if (contactMap) {
+  const draw = () => import('./contact-map.js').then(({ mountMap }) => mountMap(contactMap)).catch(() => {});
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      draw();
+    }, { rootMargin: '160px' });
+    observer.observe(contactMap);
+  } else {
+    draw();
+  }
+}
+
 function particle(content, x, y, size, layer) {
   const element = document.createElement('span');
   element.textContent = content;
@@ -169,23 +200,6 @@ if (home && 'IntersectionObserver' in window && !motion.matches) {
     block.classList.add('pending');
     reveals.observe(block);
   }
-
-  const counters = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      counters.unobserve(target);
-      const value = Number(target.dataset.count);
-      const start = performance.now();
-      function tick(now) {
-        const progress = Math.min(1, (now - start) / 1500);
-        const display = motion.matches ? value : Math.round(value * (1 - (1 - progress) ** 3));
-        target.textContent = display.toLocaleString('ru-RU');
-        if (progress < 1 && !motion.matches) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    }
-  });
-  document.querySelectorAll('[data-count]').forEach(target => counters.observe(target));
 }
 
 for (const card of document.querySelectorAll('[data-tilt]')) {

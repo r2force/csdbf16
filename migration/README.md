@@ -69,6 +69,8 @@ bash migration/tools/check_site.sh 2026-12-02T08:15:00Z
 
 2 декабря 2026 года проверены опубликованные ссылки на каталог, СВО и противодействие терроризму. Каждый адрес на `cgdb.ufacsdb.ru` ответил HTTP 200 и открыл соответствующий раздел. В каталоге отдельно подтверждена загрузка формы поиска. Исходные адреса сохранены в миграционных данных для сверки.
 
+Карта на главной использует координаты библиотеки из [карточки «Культура.РФ»](https://www.culture.ru/institutes/25124/modelnaya-detskaya-biblioteka-47-g-ufy) и стиль Bright из [OpenFreeMap](https://openfreemap.org/quick_start/). Файлы MapLibre GL JS 6.19.0 и лицензия взяты из [ufalit](https://github.com/r2force/ufalit/tree/ebc29b5/site/assets/vendor/maplibre-gl). Карта загружается при приближении к разделу контактов. Адрес электронной почты выводится после нажатия кнопки, как в [glossary](https://github.com/r2force/glossary/blob/fc64c12/site/assets/site.js).
+
 ## Свежий снимок источника
 
 ```sh

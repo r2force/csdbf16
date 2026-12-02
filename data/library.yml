@@ -5,6 +5,10 @@ postal_code: '450077'
 phone: 267-20-44
 tel: '+73472672044'
 email: ufacsdb@gmail.com
+location:
+  latitude: 54.776794
+  longitude: 56.22179
+  street: Олимпийская, 3а
 paths:
 - title: Электронный каталог
   text: Найди любимую книгу
@@ -35,7 +39,7 @@ paths:
   text: Наш родной уголок
   animal: hedgehog
   color: coral
-  id: pavlov-spring
+  id: article-32
 - title: Коллегам
   text: Материалы для коллег
   animal: owl
