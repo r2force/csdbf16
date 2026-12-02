@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Comfortaa", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+
+  --color-cream: #fff8ec;
+  --color-paper: #fffdf7;
+  --color-ink: #4a2f27;
+  --color-sun: #ffc93c;
+  --color-coral: #ff7a59;
+  --color-mint: #5ed6b0;
+  --color-sky: #6ec1ff;
+  --color-lilac: #b79cff;
+  --color-bubble: #ff9fb8;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background-color: var(--color-cream);
+  background-image: radial-gradient(rgb(74 47 39 / 0.07) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-sun);
+}
+
+:focus-visible {
+  outline: 4px solid var(--color-sky);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* ---------- Базовые «стикерные» компоненты ---------- */
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .sticker {
+    border: 3px solid var(--color-ink);
+    border-radius: 28px;
+    box-shadow: 0 6px 0 0 var(--color-ink);
+    background: var(--color-paper);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    padding: 0.85rem 1.5rem;
+    border-radius: 999px;
+    border: 3px solid var(--color-ink);
+    box-shadow: 0 5px 0 0 var(--color-ink);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 0 var(--color-ink);
+  }
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 0 var(--color-ink);
+  }
+
+  .chip {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 2.5px solid var(--color-ink);
+    background: #fff;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .chip:hover {
+    transform: translateY(-2px) rotate(-2deg);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--color-sun);
+    box-shadow: 0 3px 0 0 var(--color-ink);
+  }
+
+  /* 3D-наклон карточек (см. useTilt) */
+  .tilt {
+    transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.25s ease-out, box-shadow 0.2s;
+    transform-style: preserve-3d;
+    position: relative;
+  }
+  .tilt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.5), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .tilt:hover::after {
+    opacity: 1;
+  }
+
+  /* Речевой пузырь */
+  .bubble {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(210px, 62vw);
+    text-align: center;
+    background: #fff;
+    border: 3px solid var(--color-ink);
+    border-radius: 18px;
+    padding: 0.4rem 0.9rem;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 1.2rem;
+    line-height: 1.1;
+    animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-right: 3px solid var(--color-ink);
+    border-bottom: 3px solid var(--color-ink);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  /* Появление при скролле: без полной прозрачности, чтобы контент был виден всегда */
+  .reveal {
+    opacity: 0.2;
+    transform: translateY(36px) rotate(-1deg) scale(0.96);
+    transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+  .reveal.in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .wavy {
+    text-decoration: underline wavy var(--color-coral);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+  }
+}
+
+/* ---------- Анимации ---------- */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes hop {
+  0% { transform: scale(1, 1); }
+  20% { transform: scale(1.12, 0.86); }
+  45% { transform: translateY(-26px) scale(0.94, 1.1); }
+  70% { transform: scale(1.07, 0.93); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.08); }
+}
+@keyframes wag {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(9deg); }
+}
+@keyframes twitch {
+  0%, 85%, 100% { transform: rotate(0); }
+  90% { transform: rotate(-8deg); }
+  95% { transform: rotate(5deg); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes pop {
+  from { transform: translateX(-50%) scale(0.5); opacity: 0; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes pin-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes zzz {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(18px, -34px) scale(1.2); opacity: 0; }
+}
+
+.float { animation: float 5s ease-in-out infinite; }
+.float-slow { animation: float 7s ease-in-out infinite; }
+.hop { animation: hop 0.7s ease-out; }
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.5s infinite;
+}
+.asleep .blink {
+  animation: none;
+  transform: scaleY(0.1);
+}
+.wag {
+  transform-box: fill-box;
+  transform-origin: 10% 90%;
+  animation: wag 3.2s ease-in-out infinite;
+}
+.ear-l, .ear-r {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: twitch 6s infinite;
+}
+.ear-r { animation-delay: 1.4s; }
+.marquee-track { animation: marquee 30s linear infinite; width: max-content; }
+.spin-slow { animation: spin-slow 18s linear infinite; }
+.wiggle { animation: wiggle 3s ease-in-out infinite; }
+.pin-bounce { animation: pin-bounce 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
