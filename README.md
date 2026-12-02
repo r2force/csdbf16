@@ -1,19 +1,13 @@
 # Сайт AFCMS
 
-`site.yml` задаёт настройки сайта. `AGENTS.md` описывает рабочий цикл и поиск контрактов.
-Примеры в `content/` можно заменить материалами сайта.
+`site.yml` задаёт настройки сайта библиотеки. Материалы и навигация находятся в `content/` и `data/`. Инструкции и отчёты о переносе собраны в [документации миграции](migration/README.md).
 
-Используйте Python 3.12 и колесо AFCMS той версии, которая указана в `afcms-version.txt`.
-После публикации Core в вашем реестре пакетов в CI будет доступна установка по имени и версии.
+Для установки используйте Python 3.12 и закреплённый AFCMS 0.1.0. Один установщик проверяет wheel и в рабочей копии, и в CI.
 
 ```sh
-python -m venv .venv
-. .venv/bin/activate
-pip install --require-hashes -r requirements.lock
-pip install --no-deps "afcms==$(cat afcms-version.txt)"
-afcms check
-afcms build
-afcms preview
+PYTHON=python3.12 bash migration/tools/install_afcms.sh
+bash migration/tools/check_site.sh
+.venv/bin/afcms preview
 ```
 
 Для GitHub Pages откройте Settings → Pages и выберите GitHub Actions в качестве источника.

@@ -133,7 +133,7 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         if row:
             fragment = urlsplit(raw).fragment
             return prefix + row["target_route"] + ("#" + fragment if fragment else "")
-        return absolute or raw
+        return config["external_link_overrides"].get(absolute, absolute or raw)
 
     rendered_menu = parse(targets["home"].read_bytes()).find(".//main/article/ul")
     original_menu = next(node for node in source_docs[source_home].iter("ul") if "mnu_mainmenu" in classes(node))
@@ -200,7 +200,10 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
                     raise ValueError(f"Image link differs at {url}: {new_href}")
             else:
                 expected_href = target_href(old_href, url)
-                actual_href = new_href if image_url in mapping else normalize(new_href or "", url, same_host=False) or new_href
+                if image_url in mapping:
+                    actual_href = new_href
+                else:
+                    actual_href = normalize(new_href or "", url, same_host=False) or new_href
                 if expected_href != actual_href:
                     raise ValueError(f"Link differs at {url}: {old_href} -> {new_href}")
         materials.add(page_id)

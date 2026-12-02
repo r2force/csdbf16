@@ -19,3 +19,8 @@ unavailable_images:
 contact_email:
   address: ufacsdb@gmail.com
   archived_fallback: Этот адрес электронной почты защищен от спам-ботов. У вас должен быть включен JavaScript для просмотра.
+
+external_link_overrides:
+  http://kcobrb.ru/ru/zgate/s/all/: https://kcobrb.ru/ru/zgate/s/all/
+  http://www.crtdiu-raduga.narod.ru/: https://crtdiu-raduga.narod.ru/
+  http://www.shaksha78.narod.ru/: https://shaksha78.narod.ru/

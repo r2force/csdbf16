@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -37,6 +39,31 @@ class SnapshotSourceTests(unittest.TestCase):
 
     def test_srcset_retains_all_candidate_urls(self):
         self.assertEqual(snapshot.srcset_urls("small.jpg 320w, large.jpg 1280w"), ["small.jpg", "large.jpg"])
+
+    def test_crawl_follows_xml_sitemap_index(self):
+        base = "https://library.example/"
+        html = {"content-type": "text/html"}
+        documents = {
+            base + "robots.txt": (200, {}, b"User-agent: *\n"),
+            base + "sitemap.xml": (200, {}, b"<sitemapindex><sitemap><loc>https://library.example/pages.xml</loc></sitemap></sitemapindex>"),
+            base + "pages.xml": (200, {}, b"<urlset><url><loc>https://library.example/archive/</loc></url></urlset>"),
+            base: (200, html, b"<html><body>Home\r\n</body></html>"),
+            base + "archive/": (200, html, b"<html><body>Archive</body></html>"),
+        }
+
+        def get(url, timeout, max_bytes):
+            return *documents[url], url
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            argv = ["snapshot_source.py", "--base-url", base, "--output", temporary, "--delay", "0"]
+            with patch.object(snapshot, "get", side_effect=get), patch.object(sys, "argv", argv), patch("builtins.print"):
+                self.assertEqual(snapshot.main(), 0)
+            rows = [json.loads(line) for line in (output / "pages.jsonl").read_text().splitlines()]
+            self.assertEqual({row["source_url"] for row in rows}, {base, base + "archive/"})
+            summary = json.loads((output / "summary.json").read_text())
+            self.assertEqual([row["kind"] for row in summary["sitemaps"]], ["sitemapindex", "urlset"])
+            self.assertNotIn(b"\r", (output / rows[0]["semantic_body_file"]).read_bytes())
 
     def test_http_image_fetch_falls_back_to_https(self):
         response = (200, {"content-type": "image/jpeg"}, b"image", "https://images.example/p.jpg")

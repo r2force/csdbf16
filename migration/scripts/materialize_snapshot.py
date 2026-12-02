@@ -69,10 +69,12 @@ def transform_article_html(
     page_ids_by_url: dict[str, str] | None = None,
     unavailable_images: frozenset[str] = frozenset(),
     title_tag: str = "h2",
+    external_link_overrides: dict[str, str] | None = None,
 ) -> str:
     root = clone_node(container)
     title_removed = False
     page_ids_by_url = page_ids_by_url or {}
+    external_link_overrides = external_link_overrides or {}
 
     def visit(node: Node) -> None:
         nonlocal title_removed
@@ -138,6 +140,8 @@ def transform_article_html(
                     token_map,
                     f"{{{{ asset_url({jinja_string(image_targets[image_url])}) }}}}",
                 )
+            elif image_url in external_link_overrides:
+                node.attrs["href"] = external_link_overrides[image_url]
             else:
                 absolute_reference = normalize(raw, source_url, same_host=False)
                 source_host = urlsplit(source_url).hostname

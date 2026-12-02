@@ -1,210 +1,32 @@
-name: Materialize captured source content
-
-on:
-  push:
-    branches:
-      - arena/82b2fadf-csdbf16
-    paths:
-      - .github/workflows/materialize-source-content.yml
-      - migration/scripts/materialize_snapshot.py
-      - migration/scripts/analyze_source_snapshot.py
-      - migration/tests/**
-  workflow_dispatch:
+name: Сверка переноса с живым источником
+on: workflow_dispatch
 
 permissions:
-  contents: write
-
-concurrency:
-  group: materialize-source-content-${{ github.ref }}
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  materialize:
-    name: Generate and validate AFCMS content
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    env:
+      PYTHON: python
+      MIGRATION_SOURCE_SNAPSHOT: migration/.cache/live-source
     steps:
-      - name: Check out migration branch
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: true
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Unpack the completed CI snapshot
-        run: |
-          mkdir -p /tmp/csdbf16-source-snapshot
-          unzip -q migration/artifact/csdbf16.zip -d /tmp/csdbf16-source-snapshot
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          summary = json.loads(Path('/tmp/csdbf16-source-snapshot/summary.json').read_text())
-          media = summary.get('media_status_counts', {})
-          print(f"Pages: {summary.get('pages')}; media downloads: {summary.get('media_downloaded')}; media status: {media}")
-          if summary.get('pages') != 293:
-              raise SystemExit('Unexpected source page count; review snapshot before materializing')
-          if media.get('downloaded') != 473:
-              raise SystemExit('Unexpected media download coverage; review snapshot before materializing')
-          PY
-
-      - name: Install AFCMS dependencies and exact wheel
-        run: |
-          python -m venv /tmp/csdbf16-afcms-venv
-          /tmp/csdbf16-afcms-venv/bin/python -m pip install --require-hashes -r migration/vendor/afcms-requirements.lock
-          /tmp/csdbf16-afcms-venv/bin/python - <<'PY'
-          from hashlib import sha256
-          from pathlib import Path
-          wheel = Path('migration/vendor/afcms-0.1.0-py3-none-any.whl')
-          expected = '53cf903fb89bfdf242e65e76e5761c7d04ba14635925084a8516f1bcf7092a22'
-          actual = sha256(wheel.read_bytes()).hexdigest()
-          if actual != expected:
-              raise SystemExit(f'AFCMS wheel SHA-256 mismatch: {actual}')
-          print(f'Wheel SHA-256 verified: {actual}')
-          PY
-          /tmp/csdbf16-afcms-venv/bin/python -m pip install --no-deps migration/vendor/afcms-0.1.0-py3-none-any.whl
-          /tmp/csdbf16-afcms-venv/bin/afcms --version
-
-      - name: Initialize editorial preset in a clean temporary root
-        run: |
-          /tmp/csdbf16-afcms-venv/bin/afcms init-site \
-            --root /tmp/csdbf16-editorial-preset \
-            --preset editorial \
-            --name 'ЦСДБ, филиал №16' \
-            --base-url 'https://r2force.github.io/csdbf16' \
-            --language ru \
-            --timezone UTC \
-            --dry-run
-          /tmp/csdbf16-afcms-venv/bin/afcms init-site \
-            --root /tmp/csdbf16-editorial-preset \
-            --preset editorial \
-            --name 'ЦСДБ, филиал №16' \
-            --base-url 'https://r2force.github.io/csdbf16' \
-            --language ru \
-            --timezone UTC
-          /tmp/csdbf16-afcms-venv/bin/afcms validate --root /tmp/csdbf16-editorial-preset
-
-      - name: Materialize captured articles and direct image references
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          if [[ ! -f site.yml && ! -d content ]]; then
-            /tmp/csdbf16-afcms-venv/bin/python migration/scripts/materialize_snapshot.py \
-              --snapshot /tmp/csdbf16-source-snapshot \
-              --root . \
-              --preset-root /tmp/csdbf16-editorial-preset
-            exit 0
-          fi
-          # The materializer refuses to overwrite a published site tree, so the
-          # committed output is verified against the recorded materialization
-          # counts instead of being regenerated on every run.
-          echo 'Committed content tree found; verifying it instead of regenerating.' >> "$GITHUB_STEP_SUMMARY"
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          report = json.loads(Path('migration/materialization-report.json').read_text(encoding='utf-8'))
-          articles = sorted(Path('content/articles/news').glob('*.md.j2'))
-          images = sorted(Path('assets/images/articles/news').glob('*'))
-          expected_articles = report['materialized_articles']
-          expected_images = report['article_images_copied']
-          if len(articles) != expected_articles:
-              raise SystemExit(f'Article count drift: {len(articles)} on disk vs {expected_articles} reported')
-          if len(images) != expected_images:
-              raise SystemExit(f'Asset count drift: {len(images)} on disk vs {expected_images} reported')
-          mapped = sum(1 for _ in Path('migration/source-image-map.csv').open(encoding='utf-8')) - 1
-          if mapped != expected_images:
-              raise SystemExit(f'Image map drift: {mapped} rows vs {expected_images} assets')
-          print(f'Verified {len(articles)} articles and {len(images)} article images against the materialization report.')
-          PY
-
-      - name: Validate, check, and build with AFCMS 0.1.0
-        shell: bash
-        run: |
-          run_afcms() {
-            local label="$1"
-            shift
-            local log_file
-            log_file="$(mktemp)"
-            set +e
-            "$@" 2>&1 | tee "$log_file"
-            local command_status=${PIPESTATUS[0]}
-            set -e
-            if [[ "$command_status" -ne 0 ]]; then
-              {
-                echo "## AFCMS command failed: $label"
-                echo '```text'
-                cat "$log_file"
-                echo '```'
-              } >> "$GITHUB_STEP_SUMMARY"
-              message="$(python - "$log_file" "$label" "$command_status" <<'PY'
-          import sys
-          from pathlib import Path
-          lines = Path(sys.argv[1]).read_text(errors='replace').splitlines()
-          label, status = sys.argv[2:]
-          errors = [line for line in lines if line.startswith('Ошибка ')]
-          warnings = sum(line.startswith('Предупреждение ') for line in lines)
-          details = errors if errors else lines[-20:]
-          text = f'{label} exit={status}; errors={len(errors)}; warnings={warnings}' + chr(10) + chr(10).join(details)
-          print(text.replace('%', '%25').replace(chr(13), '%0D').replace(chr(10), '%0A'))
-          PY
-          )"
-              echo "::error title=AFCMS $label::$message"
-              rm -f "$log_file"
-              return "$command_status"
-            fi
-            rm -f "$log_file"
-          }
-          set -e
-          run_afcms validate /tmp/csdbf16-afcms-venv/bin/afcms validate
-          run_afcms check /tmp/csdbf16-afcms-venv/bin/afcms check --as-of '2026-12-01T00:00:00Z'
-          run_afcms build /tmp/csdbf16-afcms-venv/bin/afcms build --as-of '2026-12-01T00:00:00Z'
-          git diff --check
-
-      - name: Upload the built static site
+      - name: Install the pinned AFCMS wheel
+        run: bash migration/tools/install_afcms.sh --current-env
+      - name: Capture current source HTML
+        run: python migration/scripts/snapshot_source.py --output "$MIGRATION_SOURCE_SNAPSHOT" --max-images 0
+      - name: Build and compare with live source HTML
+        run: bash migration/tools/check_site.sh
+      - name: Upload the live source comparison inputs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: csdbf16-built-site
-          path: .build/site
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Publish generated content on the active Arena branch
-        env:
-          EXPECTED_REF: refs/heads/arena/82b2fadf-csdbf16
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          trap 'status=$?; printf "::error title=Publish diagnostic::command=%s status=%s ref=%s\\n" "$BASH_COMMAND" "$status" "$GITHUB_REF"; git status --short; git diff --cached --stat; exit "$status"' ERR
-          set -x
-          if [[ "$GITHUB_REF" != "$EXPECTED_REF" ]]; then
-            echo "Publication is restricted to $EXPECTED_REF; validation and build ran, publishing is skipped for $GITHUB_REF." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          for path in \
-            .agents .cms README.md afcms-version.txt \
-            assets components content data design migration/link-audit.csv \
-            migration/materialization-report.json migration/source-image-map.csv \
-            migration/source-inventory.json migration/source-taxonomy.json \
-            migration/url-map.csv requirements.lock schemas site.yml static tests; do
-            tracked="$(git ls-files -- "$path")"
-            present=""
-            if [[ -d "$path" ]]; then
-              present="$(find "$path" -type f -print -quit)"
-            fi
-            if [[ -f "$path" || -n "$tracked" || -n "$present" ]]; then
-              git add -A -- "$path"
-            fi
-          done
-          echo 'The pinned preset workflow YAML files are intentionally excluded from this GITHUB_TOKEN commit; they will be added separately with the authenticated repository connection.' >> "$GITHUB_STEP_SUMMARY"
-          git diff --cached --check -- content data assets migration/link-audit.csv migration/materialization-report.json migration/source-image-map.csv migration/source-inventory.json migration/source-taxonomy.json migration/url-map.csv site.yml
-          if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Migrate captured News articles and in-article images'
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          else
-            echo 'Generated site content is unchanged.'
-          fi
+          name: csdbf16-live-source-${{ github.run_id }}
+          path: migration/.cache/live-source/
+          include-hidden-files: true
+          retention-days: 14

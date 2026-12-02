@@ -1,14 +1,6 @@
 name: Source content snapshot
 
 on:
-  push:
-    branches:
-      - arena/82b2fadf-csdbf16
-    paths:
-      - .github/workflows/source-snapshot.yml
-      - migration/scripts/snapshot_source.py
-      - migration/tools/collect_ci_inputs.sh
-      - migration/tests/**
   workflow_dispatch:
     inputs:
       max_pages:
@@ -23,7 +15,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: source-snapshot-${{ github.ref }}
@@ -37,8 +29,6 @@ jobs:
     steps:
       - name: Check out migration tools
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -52,64 +42,31 @@ jobs:
         run: |
           python migration/scripts/snapshot_source.py \
             --base-url https://csdbf16.ufacsdb.ru/ \
-            --output migration/cache/source-snapshot \
+            --output migration/.cache/source-snapshot \
             --max-pages "$MAX_PAGES" \
             --max-images "$MAX_IMAGES"
 
       - name: Collect pinned AFCMS wheel and provided image binaries
         if: always()
         continue-on-error: true
-        run: bash migration/tools/collect_ci_inputs.sh migration/cache/source-snapshot
+        run: bash migration/tools/collect_ci_inputs.sh migration/.cache/source-snapshot
 
       - name: Add run metadata
         if: always()
         run: |
-          mkdir -p migration/cache/source-snapshot
+          mkdir -p migration/.cache/source-snapshot
           printf 'run_id=%s\nrun_number=%s\ncommit=%s\nref=%s\n' \
             '${{ github.run_id }}' '${{ github.run_number }}' \
             '${{ github.sha }}' '${{ github.ref }}' \
-            > migration/cache/source-snapshot/github-run.txt
+            > migration/.cache/source-snapshot/github-run.txt
 
       - name: Upload source snapshot artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: csdbf16-source-snapshot-${{ github.run_id }}
-          path: migration/cache/source-snapshot/
+          path: migration/.cache/source-snapshot/
           if-no-files-found: warn
+          include-hidden-files: true
           compression-level: 6
           retention-days: 14
-
-      # Keep the owner's requested migration/artifact/csdbf16.zip handoff path
-      # hydrated as a normal Git blob so the migration checkout can read it even
-      # when Actions artifact storage and Git LFS endpoints are not reachable here.
-      - name: Refresh the in-branch snapshot handoff bundle
-        if: success()
-        env:
-          EXPECTED_REF: refs/heads/arena/82b2fadf-csdbf16
-        run: |
-          if [[ "$GITHUB_REF" != "$EXPECTED_REF" ]]; then
-            echo "Refusing to publish snapshot outside the active Arena branch: $GITHUB_REF" >&2
-            exit 1
-          fi
-          python3 - <<'PY'
-          from pathlib import Path
-          from zipfile import ZIP_DEFLATED, ZipFile
-          source = Path('migration/cache/source-snapshot')
-          target = Path('migration/artifact/csdbf16.zip')
-          target.parent.mkdir(parents=True, exist_ok=True)
-          with ZipFile(target, 'w', compression=ZIP_DEFLATED, compresslevel=6) as archive:
-              for path in sorted(source.rglob('*')):
-                  if path.is_file():
-                      archive.write(path, path.relative_to(source).as_posix())
-          print(f'Wrote {target}: {target.stat().st_size} bytes')
-          PY
-          git add migration/artifact/csdbf16.zip
-          if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Refresh source snapshot handoff from GitHub Actions'
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          else
-            echo 'Snapshot handoff bundle is unchanged.'
-          fi
