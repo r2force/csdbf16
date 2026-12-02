@@ -11,12 +11,14 @@
   <link rel="stylesheet" href="{{ asset_url('css/site.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/low-vision.css') }}">
   <link rel="modulepreload" href="{{ asset_url('js/site-preferences.js') }}">
+  <link rel="modulepreload" href="{{ asset_url('js/low-vision-speech.js') }}">
   <script type="module" src="{{ asset_url('js/library.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
 <body{% if page.id == 'home' %} class="home-page"{% endif %}>
   <a class="skip-link" href="#main">К содержимому</a>
   {% include "partials/navigation.html.j2" %}
+  {% include "partials/low-vision.html.j2" %}
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   {% include "partials/footer.html.j2" %}
   {% include "partials/cookie-notice.html.j2" %}
