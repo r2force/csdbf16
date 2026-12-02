@@ -1,0 +1,6 @@
+profiles:
+  discover:
+    min_width: 1200
+    min_height: 675
+    aspect_ratio: 1.7777777778
+    formats: [jpg, png, webp, avif]

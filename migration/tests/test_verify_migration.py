@@ -1,12 +1,10 @@
-import json
 import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from verify_migration import parse, semantic_tags, verify, verify_article_structure
+from verify_migration import new_publications, parse, semantic_tags, verify_article_structure
 
 
 class VerifyMigrationTests(unittest.TestCase):
@@ -25,26 +23,20 @@ class VerifyMigrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Semantic HTML sequence differs"):
             verify_article_structure(source, parse('<p>Первая строка Вторая строка ссылка</p>'), "https://example.test/")
 
-    def test_rejects_published_page_outside_url_map(self):
+    def test_accepts_unmapped_new_news_and_rejects_unmapped_imports(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "migration/config").mkdir(parents=True)
-            (root / "_afcms").mkdir()
-            source = "https://example.test/"
-            (root / "migration/config/source-sections.yml").write_text(
-                "site_only_pages:\n  cookie: /cookie/\n", encoding="utf-8"
+            (root / "site.yml").write_text(
+                "cms:\n  version: 1\nsite:\n  name: Test\n  base_url: https://example.test\n", encoding="utf-8"
             )
-            (root / "migration/url-map.csv").write_text(
-                f"source_url,target_id,target_route\n{source},home,/\n", encoding="utf-8"
-            )
-            (root / "_afcms/manifest.json").write_text(json.dumps({
-                "pages": {"home": {"url": "/"}, "cookie": {"url": "/cookie/"}, "extra": {"url": "/extra/"}},
-            }), encoding="utf-8")
-            with ZipFile(root / "snapshot.zip", "w") as archive:
-                archive.writestr("summary.json", json.dumps({"source": source}))
-                archive.writestr("pages.jsonl", json.dumps({
-                    "source_url": source, "http_status": 200, "semantic_body_file": "home.html",
-                }))
-                archive.writestr("home.html", "<html></html>")
-                with self.assertRaisesRegex(ValueError, r"extra pages: \[\('extra', '/extra/'\)\]$"):
-                    verify(root, archive, root, None)
+            article = root / "content/articles/news/extra.md"
+            article.parent.mkdir(parents=True)
+            front = "id: extra\ntitle: Новость\nstatus: published\ndate: 2026-12-02\n"
+            published = {"home": {"url": "/"}, "extra": {"url": "/articles/news/extra/"}}
+            source_home = "https://old.example.test/"
+            article.write_text(f"---\n{front}---\n\nТекст.\n", encoding="utf-8")
+            self.assertEqual([page.id for page in new_publications(root, published, {"home"}, source_home)], ["extra"])
+            metadata = f"metadata:\n  source_url: {source_home}imported-news\n"
+            article.write_text(f"---\n{front}{metadata}---\n\nТекст.\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Migrated page is missing from the URL map: extra"):
+                new_publications(root, published, {"home"}, source_home)

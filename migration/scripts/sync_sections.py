@@ -331,10 +331,13 @@ def sync(snapshot: Path, root: Path) -> dict:
                 raise ValueError("Contacts email placeholder changed; confirm the published address")
             address = escape(config["contact_email"]["address"])
             body = body.replace(fallback, f'<a href="mailto:{address}">{address}</a>')
-        write_page(root, article["file"], {
-            "id": article["id"], "title": article["title"], "status": "published",
-            "route": article["route"], "metadata": metadata,
-        }, body)
+        path = root / "content" / article["file"]
+        maintained = article["id"] in {"contacts", "hours"} and path.is_file()
+        if not maintained:
+            write_page(root, article["file"], {
+                "id": article["id"], "title": article["title"], "status": "published",
+                "route": article["route"], "metadata": metadata,
+            }, body)
         new_inventory.append({
             "source_url": url, "canonical_url": article["record"]["canonical_url"],
             "source_aliases": article["source_urls"][1:], "source_id": source_id,

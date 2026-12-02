@@ -4,20 +4,7 @@
   <div class="contacts-grid">
     <div class="reveal">
       <div class="sticker contact-card">
-        <dl>
-          <div>
-            <dt><span class="square-icon" aria-hidden="true">📍</span><b>Адрес</b></dt>
-            <dd>{{ data.library.address }}, {{ data.library.postal_code }}, Башкортостан</dd>
-          </div>
-          <div>
-            <dt><span class="square-icon" aria-hidden="true">📞</span><b>Телефон</b></dt>
-            <dd><a class="contact-phone" href="tel:{{ data.library.tel }}">{{ data.library.phone }}</a></dd>
-          </div>
-          <div>
-            <dt><span class="square-icon" aria-hidden="true">✉️</span><b>E-mail</b></dt>
-            <dd>{% include 'partials/email.html.j2' %}</dd>
-          </div>
-        </dl>
+        {% include 'partials/contact-details.html.j2' %}
         <div class="contact-actions">
           <a class="btn btn-coral" href="https://yandex.ru/maps/?text={{ data.library.address|urlencode }}" target="_blank" rel="noreferrer">🗺️ Построить маршрут</a>
         </div>

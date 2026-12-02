@@ -8,7 +8,7 @@ import io
 import json
 import re
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from pathlib import Path
@@ -17,6 +17,8 @@ from zipfile import ZipFile
 
 import html5lib
 import yaml
+from afcms.config import load_config
+from afcms.content import discover_pages
 from PIL import Image
 
 from snapshot_source import ROOT, normalize
@@ -148,7 +150,49 @@ def verify_email_reveal(document, address):
     exposed = address in text(document) or any(address in value for node in document.iter() for value in node.attrib.values())
     if meta is None or meta.get('content', '')[::-1] != address or button is None or exposed:
         raise ValueError('The email reveal control contains a missing or exposed contact address')
-    return button
+
+
+def new_publications(root, published, expected, source_home):
+    extra = published.keys() - expected
+    if not extra:
+        return []
+    pages = discover_pages(root, load_config(root))
+    new_pages = [pages[page_id] for page_id in sorted(extra)]
+    source_host = urlsplit(source_home).hostname
+    for page in new_pages:
+        if urlsplit(page.metadata.get("source_url") or "").hostname == source_host:
+            raise ValueError(f"Migrated page is missing from the URL map: {page.id}")
+    news = [page for page in new_pages if page.route.startswith("/articles/news/") and page.visibility == "public"]
+    for page in news:
+        if not page.date:
+            raise ValueError(f"New article is missing a publication date: {page.id}")
+    return news
+
+
+def verify_site_details(home, contacts, hours, hours_url, library, seasons):
+    for page in (home, contacts):
+        verify_email_reveal(page, library["email"])
+        details = page.find(".//dl[@class='contact-details']")
+        if details is None or f"{library['address']}, {library['postal_code']}" not in text(details):
+            raise ValueError("Missing current library address")
+        phone = details.find(f".//a[@href='tel:{library['tel']}']")
+        if phone is None or text(phone) != library["phone"]:
+            raise ValueError("Missing current library phone")
+    if contacts.find(f".//main//a[@href='{hours_url}']") is None:
+        raise ValueError("Contacts must link to the current library hours")
+    for name, season in seasons.items():
+        expected = [season["dates"]]
+        expected += [
+            f"{shift['label']}: {shift['hours'][0]:02d}:00–{shift['hours'][1]:02d}:00"
+            for shift in season["shifts"]
+        ]
+        expected.append(f"Выходные: {season['closed']}")
+        if "cleaning_note" in season:
+            expected.append(season["cleaning_note"])
+        for page in (home, hours):
+            items = page.findall(f".//main//ul[@data-schedule='{name}']/li")
+            if [text(item).removeprefix("🧽 ") for item in items] != expected:
+                raise ValueError(f"Missing current library hours for {name}")
 
 
 def csv_rows(path):
@@ -178,11 +222,9 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
     expected_ids = {row["target_id"] for row in rows} | site_only_pages.keys()
     published_pages = manifest["pages"]
     missing_ids = sorted(expected_ids - published_pages.keys())
-    extra_pages = sorted(
-        (page_id, page["url"]) for page_id, page in published_pages.items() if page_id not in expected_ids
-    )
-    if missing_ids or extra_pages:
-        raise ValueError(f"Published pages differ from the URL map. Missing IDs: {missing_ids}; extra pages: {extra_pages}")
+    if missing_ids:
+        raise ValueError(f"Published pages are missing from the build: {missing_ids}")
+    new_news = new_publications(root, published_pages, expected_ids, source_home)
 
     site = yaml.safe_load((root / "site.yml").read_text(encoding="utf-8"))["site"]
     prefix = urlsplit(site["base_url"]).path.rstrip("/")
@@ -228,7 +270,10 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         return config["external_link_overrides"].get(absolute, absolute or raw)
 
     home = parse(targets['home'].read_bytes())
-    verify_email_reveal(home, config['contact_email']['address'])
+    library = yaml.safe_load((root / "data/library.yml").read_text(encoding="utf-8"))
+    seasons = yaml.safe_load((root / "data/hours.yml").read_text(encoding="utf-8"))
+    verify_site_details(home, parse(targets["contacts"].read_bytes()), parse(targets["hours"].read_bytes()),
+                        published_pages["hours"]["url"], library, seasons)
     rendered_menu = home.find('.//details[@id="site-directory"]/nav/ul')
     original_menu = next(node for node in source_docs[source_home].iter("ul") if "mnu_mainmenu" in classes(node))
     spring_index = published_pages['pavlov-spring']['url']
@@ -278,7 +323,15 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         publications[page_id] = date
     if publications.keys() != news_routes.keys():
         raise ValueError('RSS publication date coverage differs from the migrated news')
-    ordered_news = {news_routes[page_id]: date for page_id, date in sorted(publications.items(), key=lambda item: item[1], reverse=True)}
+    # AFCMS breaks ties with the page ID and normalizes datetime values to UTC.
+    all_news = {page_id: (route, publications[page_id]) for page_id, route in news_routes.items()}
+    all_news.update({page.id: (published_pages[page.id]["url"], page.date) for page in new_news})
+    ordered_news = dict(sorted(
+        (all_news[key] for key in sorted(all_news)),
+        key=lambda item: item[1].astimezone(timezone.utc).isoformat()
+        if isinstance(item[1], datetime) and item[1].utcoffset() is not None else item[1].isoformat(),
+        reverse=True,
+    ))
     verify_news_cards(home, dict(list(ordered_news.items())[:15]))
     verify_news_cards(parse(targets['news-index'].read_bytes()), ordered_news)
 
@@ -305,21 +358,6 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         if len(items) != 1:
             raise ValueError(f"Ambiguous source article: {url}")
         original = items[0]
-        if page_id == "contacts":
-            email = config["contact_email"]
-            markup = read_source(next(row["semantic_body_file"] for row in records if row["source_url"] == url)).decode("utf-8")
-            address = email["address"]
-            markup = markup.replace(email["archived_fallback"], f'<a href="mailto:{address}">{address}</a>')
-            original = next(node for node in parse(markup).iter() if "item-page" in classes(node))
-            button = verify_email_reveal(output_dom, address)
-            button.tag = 'a'
-            button.attrib.clear()
-            button.set('href', f'mailto:{address}')
-            button.text = address
-            for parent in content.iter():
-                for position, child in reversed(list(enumerate(parent))):
-                    if child.tag == 'noscript' and 'data-email-fallback' in child.attrib:
-                        remove(parent, position)
         source_title = cleaned_body(
             original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()),
             omit_article_info=page_id == 'article-32',
@@ -328,15 +366,25 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         if page_id == 'article-114':
             remove_escaped_editor_tags(original)
         heading = content.find("header/h1")
+        if heading is None or text(heading) != source_title:
+            raise ValueError(f"Normalized title differs at {url}")
+        if page_id in {"contacts", "hours"}:
+            # These live service pages are verified against the current library data above.
+            materials.add(page_id)
+            continue
+        if page_id == "article-31":
+            for index, node in reversed(list(enumerate(original))):
+                if node.tag == "h1" and text(node) == source_title:
+                    remove(original, index)
         if page_id in publications and not check_publication_time(content.find('header/time'), publications[page_id]):
             raise ValueError(f'Missing or incorrect publication date on article {url}')
         content = content.find('div[@class="reading-content"]')
-        if heading is None or content is None:
-            raise ValueError(f"Missing article heading or text at {url}")
+        if content is None:
+            raise ValueError(f"Missing article body at {url}")
         for line_break in original.iter("br"):
             line_break.tail = " " + (line_break.tail or "")
-        if source_title != text(heading) or text(original) != text(content):
-            raise ValueError(f"Normalized title or body text differs at {url}")
+        if text(original) != text(content):
+            raise ValueError(f"Normalized body text differs at {url}")
         verify_article_structure(original, content, url)
         for table in content.iter('table'):
             if 'data-photo-gallery' in table.attrib and (

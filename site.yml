@@ -1,7 +1,8 @@
 cms:
   version: 1
 site:
-  name: ЦСДБ, филиал №16
+  name: Модельная детская библиотека №47 «РОДник»
+  description: Детская библиотека в Шакше, Уфа. Новости, режим работы, бесплатные услуги и электронный каталог.
   base_url: https://db47.ufacsdb.ru
   timezone: UTC
   default_layout: library

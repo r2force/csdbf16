@@ -455,7 +455,7 @@ addEventListener('scroll', () => {
 
 ```text
 /                      # репозиторий csdbf16
-├─ site.yml            # base_url: https://r2force.github.io/csdbf16 (префикс обязателен!)
+├─ site.yml            # base_url: https://db47.ufacsdb.ru
 ├─ content/            # материалы — НЕ трогаем
 ├─ data/               # навигация, расписание (hours.yml)
 ├─ templates/          # шаблоны страниц: base.html, home.html, news-list.html, article.html

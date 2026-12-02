@@ -1,0 +1,13 @@
+{% macro schedule(seasons, interactive=false) -%}
+{% for key, season in seasons.items() %}
+  {% if not interactive %}<h2>{{ season.label }}</h2>{% endif %}
+  <ul data-schedule="{{ key }}">
+    <li><b>{{ season.dates }}</b></li>
+    {% for shift in season.shifts -%}
+    <li>{{ shift.label }}: <b>{{ '%02d:00–%02d:00'|format(*shift.hours) }}</b></li>
+    {% endfor -%}
+    <li>Выходные: {{ season.closed }}</li>
+    {% if season.cleaning_note is defined %}<li>{{ '🧽 ' if interactive else '' }}{{ season.cleaning_note }}</li>{% endif %}
+  </ul>
+{% endfor %}
+{%- endmacro %}

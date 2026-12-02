@@ -8,6 +8,20 @@
 </div>
 {%- endmacro %}
 
+{% macro feed(items, library, heading='h3', filter_to_items=false) -%}
+{% set available = none %}
+{% if filter_to_items %}
+  {% set available = [] %}
+  {% for item in items %}
+    {% set _ = available.append(library.news.get(item.id, {}).get('tag', 'other')) %}
+  {% endfor %}
+{% endif %}
+{{ filters(library.news_tags, available) }}
+<div class="card-grid" data-news-grid>
+  {% for item in items %}{{ card(item, library, loop.index0, heading) }}{% endfor %}
+</div>
+{%- endmacro %}
+
 {% macro card(news, library, index, heading="h3") -%}
 {% set palette = [('cat', 'sun'), ('squirrel', 'mint'), ('hedgehog', 'sky'), ('bunny', 'bubble'), ('fox', 'coral'), ('owl', 'lilac')] %}
 {% set animal_name, color = palette[index % palette|length] %}

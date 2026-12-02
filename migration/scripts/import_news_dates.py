@@ -91,7 +91,9 @@ def collect_dates(pages):
 def updated_news(records):
     updates = {}
     seen = set()
-    for path in (ROOT / 'content/articles/news').glob('*.md.j2'):
+    for path in sorted((ROOT / 'content/articles/news').iterdir()):
+        if not path.is_file() or not path.name.endswith(('.md', '.md.j2')):
+            continue
         opening, front, body = path.read_text(encoding='utf-8').split('---\n', 2)
         metadata = yaml.safe_load(front)
         target_id = metadata['id']

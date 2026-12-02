@@ -1,14 +1,9 @@
 {% extends 'layouts/base.html.j2' %}
-{% from 'macros/news.html.j2' import card, filters %}
+{% from 'macros/news.html.j2' import feed %}
 {% block content %}
 <article class="container news-archive" data-news>
   <header class="section-title"><p>архив библиотеки</p><h1>{{ page.title }}</h1></header>
-  {{ filters(data.library.news_tags) }}
-  <div class="card-grid" data-news-grid>
-    {% for item in collections.news %}
-      {{ card(item, data.library, loop.index0, 'h2') }}
-    {% endfor %}
-  </div>
+  {{ feed(collections.news, data.library, heading='h2') }}
   <div class="news-end"><button type="button" class="btn btn-sun" data-more-news hidden>Показать ещё</button></div>
 </article>
 {% endblock %}

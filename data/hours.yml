@@ -1,0 +1,19 @@
+summer:
+  label: Летний график
+  icon: ☀️
+  dates: с 15 мая по 15 сентября
+  start: 515
+  shifts:
+    - {label: Понедельник – четверг, days: [1, 2, 3, 4], hours: [10, 18]}
+    - {label: Пятница, days: [5], hours: [10, 17]}
+  closed: суббота, воскресенье
+winter:
+  label: Зимний график
+  icon: ❄️
+  dates: с 16 сентября по 14 мая
+  start: 916
+  shifts:
+    - {label: Вторник – суббота, days: [2, 3, 4, 5, 6], hours: [10, 18]}
+  closed: воскресенье, понедельник
+  cleaning_day: 5
+  cleaning_note: Последняя пятница месяца — санитарный день

@@ -1,6 +1,6 @@
 import type { AnimalName } from "./animals";
 
-export const BASE = "https://r2force.github.io/csdbf16";
+export const BASE = "https://db47.ufacsdb.ru";
 
 export const NAV = [
   { label: "Главная", href: "#top" },

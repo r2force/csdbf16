@@ -1,0 +1,19 @@
+{% set image = page.seo.image or page.image %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": {{ ('NewsArticle' if page.route.startswith('/articles/news/') else 'Article')|tojson }},
+  "headline": {{ page.title|tojson }},
+  "url": {{ canonical_url(page)|tojson }},
+  "inLanguage": {{ site.language|tojson }},
+  "datePublished": {{ page.date.isoformat()|tojson }},
+  {% if page.updated %}"dateModified": {{ page.updated.isoformat()|tojson }},{% endif %}
+  {% if page.seo.description or page.description %}"description": {{ (page.seo.description or page.description)|tojson }},{% endif %}
+  {% if image %}"image": {{ asset_url(image, absolute=true)|tojson }},{% endif %}
+  "publisher": {
+    "@type": "Organization",
+    "name": {{ site.name|tojson }},
+    "url": {{ url_for('home', absolute=true)|tojson }}
+  }
+}
+</script>

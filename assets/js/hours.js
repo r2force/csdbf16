@@ -12,33 +12,28 @@ function ufaNow() {
   return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute));
 }
 
-function seasonOf(date) {
+function seasonOf(date, seasons) {
   const monthAndDay = (date.getUTCMonth() + 1) * 100 + date.getUTCDate();
-  return monthAndDay >= 515 && monthAndDay <= 915 ? 'summer' : 'winter';
+  return monthAndDay >= seasons.summer.start && monthAndDay < seasons.winter.start ? 'summer' : 'winter';
 }
 
-function openingHours(date) {
+function openingHours(date, seasons) {
   const weekday = date.getUTCDay();
-  if (seasonOf(date) === 'summer') {
-    if (weekday >= 1 && weekday <= 4) return { hours: [10, 18] };
-    if (weekday === 5) return { hours: [10, 17] };
-  } else {
-    const nextFriday = new Date(date.getTime() + 7 * dayLength);
-    if (weekday === 5 && nextFriday.getUTCMonth() !== date.getUTCMonth()) return { cleaning: true };
-    if (weekday >= 2 && weekday <= 6) return { hours: [10, 18] };
-  }
-  return {};
+  const season = seasons[seasonOf(date, seasons)];
+  const nextWeek = new Date(date.getTime() + 7 * dayLength);
+  if (weekday === season.cleaning_day && nextWeek.getUTCMonth() !== date.getUTCMonth()) return { cleaning: true };
+  return { hours: season.shifts.find(shift => shift.days.includes(weekday))?.hours };
 }
 
-function statusAt(now) {
-  const { hours } = openingHours(now);
+function statusAt(now, seasons) {
+  const { hours } = openingHours(now, seasons);
   const hour = now.getUTCHours();
   if (hours && hour >= hours[0] && hour < hours[1]) return { open: true, text: `Открыто до ${hours[1]}:00` };
   if (hours && hour < hours[0]) return { open: false, text: `Закрыто · откроемся сегодня в ${hours[0]}:00` };
 
   for (let offset = 1; offset <= 7; offset++) {
     const next = new Date(now.getTime() + offset * dayLength);
-    const { hours: nextHours } = openingHours(next);
+    const { hours: nextHours } = openingHours(next, seasons);
     if (nextHours) {
       const day = offset === 1 ? 'завтра' : nextWeekdays[next.getUTCDay()];
       return { open: false, text: `Закрыто · откроемся ${day} в ${nextHours[0]}:00` };
@@ -52,8 +47,8 @@ function weekOf(now) {
   return Array.from({ length: 7 }, (_, i) => new Date(monday + i * dayLength));
 }
 
-function dayCard(date, today) {
-  const { hours, cleaning } = openingHours(date);
+function dayCard(date, today, seasons) {
+  const { hours, cleaning } = openingHours(date, seasons);
   const card = document.createElement('div');
   card.className = 'sticker week-day';
   card.toggleAttribute('data-open', Boolean(hours));
@@ -71,6 +66,7 @@ function dayCard(date, today) {
 }
 
 export function mountHours(root) {
+  const seasons = JSON.parse(root.dataset.hours);
   const badges = [...document.querySelectorAll('[data-live-status]')];
   const week = root.querySelector('[data-week]');
   const heading = root.querySelector('[data-hours-heading]');
@@ -96,7 +92,7 @@ export function mountHours(root) {
 
   function update() {
     const now = ufaNow();
-    const status = statusAt(now);
+    const status = statusAt(now, seasons);
     for (const badge of badges) {
       badge.toggleAttribute('data-open', status.open);
       badge.querySelector('[data-status-text]').textContent = status.text;
@@ -108,9 +104,9 @@ export function mountHours(root) {
     const newDay = now.toISOString().slice(0, 10);
     if (newDay !== day) {
       day = newDay;
-      week.replaceChildren(...weekOf(now).map(date => dayCard(date, date.toISOString().startsWith(day))));
+      week.replaceChildren(...weekOf(now).map(date => dayCard(date, date.toISOString().startsWith(day), seasons)));
       week.hidden = false;
-      showSeason(selectedSeason ?? seasonOf(now));
+      showSeason(selectedSeason ?? seasonOf(now, seasons));
     }
   }
 

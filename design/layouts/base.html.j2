@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FFC93C">
+  {% if page.visibility == 'public' %}
+  <meta name="robots" content="max-image-preview:large">
+  {% endif %}
   {% if page.id in ['home', 'contacts'] %}
   <meta name="official-email" content="{{ data.library.email|reverse }}">
   {% endif %}
@@ -13,6 +16,7 @@
   <link rel="modulepreload" href="{{ asset_url('js/site-preferences.js') }}">
   <link rel="modulepreload" href="{{ asset_url('js/low-vision-speech.js') }}">
   <script type="module" src="{{ asset_url('js/library.js') }}"></script>
+  {% if page.date %}{% include 'partials/article-schema.html.j2' %}{% endif %}
   {% block head %}{% endblock %}
 </head>
 <body{% if page.id == 'home' %} class="home-page"{% endif %}>

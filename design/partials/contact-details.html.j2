@@ -1,0 +1,14 @@
+<dl class="contact-details">
+  <div>
+    <dt><span class="square-icon" aria-hidden="true">📍</span><b>Адрес</b></dt>
+    <dd>{{ data.library.address|e }}, {{ data.library.postal_code|e }}, Башкортостан</dd>
+  </div>
+  <div>
+    <dt><span class="square-icon" aria-hidden="true">📞</span><b>Телефон</b></dt>
+    <dd><a class="contact-phone" href="tel:{{ data.library.tel|e }}">{{ data.library.phone|e }}</a></dd>
+  </div>
+  <div>
+    <dt><span class="square-icon" aria-hidden="true">✉️</span><b>E-mail</b></dt>
+    <dd>{% include 'partials/email.html.j2' %}</dd>
+  </div>
+</dl>

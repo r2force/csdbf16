@@ -195,7 +195,7 @@ afcms --version
 ```bash
 afcms init-site --root . --preset editorial \
   --name 'ЦСДБ, филиал №16' \
-  --base-url 'https://r2force.github.io/csdbf16' \
+  --base-url 'https://db47.ufacsdb.ru' \
   --language ru \
   --timezone UTC \
   --dry-run
@@ -877,7 +877,7 @@ GitHub Actions должен использовать тот же wheel, кото
 
 GitHub Pages должен публиковать только результат сборки AFCMS (`.build/site` или фактический `output_dir`, который возвращает CLI), а не исходники CMS и каталог `migration/images/`.
 
-Проверить корректность `site.base_url` для GitHub Pages project site. Если не подтверждён пользовательский домен, использовать URL проекта `https://r2force.github.io/csdbf16` и соответствующий path prefix. Внешнюю DNS-настройку и Custom domain не выполнять.
+Проверить `site.base_url`, canonical, sitemap и ресурсы на `https://db47.ufacsdb.ru`. DNS и Custom domain настраивает владелец сайта.
 
 ---
 

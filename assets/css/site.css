@@ -423,7 +423,6 @@ button.email-reveal:hover { background: #ffedc8; }
 .article-data-table tr:nth-child(even) { background: #fbf0e4; }
 .article-data-table tr:last-child :is(td, th) { border-bottom: 0; }
 .article-data-table :is(td, th) p { margin: 0; }
-.scanned-document .reading-content > .item-page > h1 { display: none; }
 .scanned-document .reading-content .article-info { max-width: 46rem; }
 .scanned-document .reading-content p:has(> img) { max-width: 48rem; }
 .scanned-document .reading-content img { width: min(100%, 46rem); border-radius: .5rem; }
