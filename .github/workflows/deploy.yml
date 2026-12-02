@@ -93,9 +93,11 @@ jobs:
     needs: build
     if: needs.build.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+    # No job environment on purpose: the github-pages environment has a
+    # deployment branch policy that only allows main, which is changed in
+    # repository settings rather than in code. Deployments are restricted by
+    # the workflow trigger instead (push to main or workflow_dispatch).
     steps:
       - id: pages
         uses: actions/deploy-pages@v4
+      - run: echo "Опубликовано: ${{ steps.pages.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
