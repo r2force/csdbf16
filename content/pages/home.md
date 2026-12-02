@@ -18,5 +18,5 @@ seo:
   - [Пушкинская карта](</work/pushkin-card/>)
 - [Павлов родник](</pavlov-spring/>)
 - [Контакты](</contacts/>)
-- [Электронный каталог](<http://csdb.ufanet.ru/component/option,com_wrapper/Itemid,235/>)
+- [Электронный каталог](<https://cgdb.ufacsdb.ru/component/option,com_wrapper/Itemid,235/>)
 - [Запрос книги](<https://forms.yandex.ru/u/68cb943b49363926fd5c2e25/>)

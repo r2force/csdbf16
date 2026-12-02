@@ -26,6 +26,9 @@ contact_email:
   archived_fallback: Этот адрес электронной почты защищен от спам-ботов. У вас должен быть включен JavaScript для просмотра.
 
 external_link_overrides:
+  http://csdb.ufanet.ru/component/option,com_wrapper/Itemid,235/: https://cgdb.ufacsdb.ru/component/option,com_wrapper/Itemid,235/
+  http://csdb.ufanet.ru/content/view/11069/394/: https://cgdb.ufacsdb.ru/content/view/11069/395/
+  https://csdb.ufanet.ru/content/category/42/99/399/: https://cgdb.ufacsdb.ru/content/category/42/99/399/
   http://kcobrb.ru/ru/zgate/s/all/: https://kcobrb.ru/ru/zgate/s/all/
   http://www.crtdiu-raduga.narod.ru/: https://crtdiu-raduga.narod.ru/
   http://www.shaksha78.narod.ru/: https://shaksha78.narod.ru/

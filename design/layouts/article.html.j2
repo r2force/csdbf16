@@ -6,7 +6,7 @@
 {% block content %}
 <div class="container inner-page{% if calm %} calm-page{% endif %}">
   {% if is_news %}<a href="{{ url_for('news-index') }}" class="btn btn-sun news-back">🐾 К новостям</a>{% endif %}
-  <article class="sticker reading-card{% if page.id == 'work' %} work-page{% endif %}">
+  <article class="sticker reading-card{% if page.id == 'work' %} work-page{% elif page.id == 'article-31' %} scanned-document{% endif %}">
     <header class="reading-title{% if is_news and not calm %} reading-title-illustrated{% endif %}"{% if is_news and not calm %} style="--card-color: color-mix(in srgb, var(--{{ style.color }}) {{ style.opacity }}%, white)"{% endif %}>
       <h1>{{ page.title }}</h1>
       {{ publication_time(page.date) }}

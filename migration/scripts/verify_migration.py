@@ -97,6 +97,17 @@ def cleaned_body(body, url, unavailable, headings, unavailable_links=()):
     return text(heading)
 
 
+def remove_escaped_editor_tags(body):
+    prefix = re.compile(r'^\s*(?:<div style="text-align: center;">)+<img [^>]+>(?:</div>)+<p>')
+    for paragraph in body.iter('p'):
+        cleaned, count = prefix.subn('', paragraph.text or '')
+        if count:
+            paragraph.text = cleaned
+            for node in paragraph:
+                if node.tail:
+                    node.tail = node.tail.replace('<br>', ' ').rstrip().removesuffix('</p>')
+
+
 def menu_links(menu, resolve):
     entries = []
     for li in menu.findall("li"):
@@ -202,10 +213,10 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
     rendered_menu = home.find('.//details[@id="site-directory"]/nav/ul')
     original_menu = next(node for node in source_docs[source_home].iter("ul") if "mnu_mainmenu" in classes(node))
     source_menu = menu_links(original_menu, lambda url: target_href(url, source_home))
-    information = {
+    information = {target_href(url, source_home) for url in (
         'https://csdb.ufanet.ru/content/category/42/99/399/',
         'http://csdb.ufanet.ru/content/view/11069/394/',
-    }
+    )}
     colleagues = published_pages['for-colleagues']['url']
     moved_urls = information | {colleagues, published_pages['decree']['url']}
     expected_menu = without_moved_links(source_menu, moved_urls)
@@ -273,6 +284,8 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
             markup = markup.replace(email["archived_fallback"], f'<a href="mailto:{address}">{address}</a>')
             original = next(node for node in parse(markup).iter() if "item-page" in classes(node))
         source_title = cleaned_body(original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()))
+        if page_id == 'article-114':
+            remove_escaped_editor_tags(original)
         heading = content.find("header/h1")
         if page_id in publications and not check_publication_time(content.find('header/time'), publications[page_id]):
             raise ValueError(f'Missing or incorrect publication date on article {url}')
@@ -284,6 +297,11 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         if source_title != text(heading) or text(original) != text(content):
             raise ValueError(f"Normalized title or body text differs at {url}")
         verify_article_structure(original, content, url)
+        for table in content.iter('table'):
+            if 'data-photo-gallery' in table.attrib and (
+                text(table) or next(table.iter('img'), None) is None or next(table.iter('th'), None) is not None
+            ):
+                raise ValueError(f'Photo gallery contains a data table at {url}')
 
         for source_image, built_image in zip(original.iter("img"), content.iter("img"), strict=True):
             source_image_url = normalize(source_image.get("src", ""), url, same_host=False)

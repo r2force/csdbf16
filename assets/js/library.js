@@ -250,11 +250,12 @@ if (home) {
     const dx = x - lastX;
     const dy = y - lastY;
     const distance = Math.hypot(dx, dy);
-    if (distance < 80 || !Element.prototype.animate) return;
-    const angle = Math.atan2(dy, dx) * 180 / Math.PI + 45;
-    const paw = particle('🐾', x - dy / distance * 9 * side, y + dx / distance * 9 * side, 18, 5);
+    if (distance < 60 || !Element.prototype.animate) return;
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+    const paw = particle('', x - dy / distance * 9 * side, y + dx / distance * 9 * side, 0, 5);
+    paw.className = 'cursor-paw';
     paw.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
-    paw.animate([{ opacity: .6 }, { opacity: 0 }], { duration: 1500, easing: 'ease-out' }).onfinish = () => paw.remove();
+    paw.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 1500, easing: 'ease-out' }).onfinish = () => paw.remove();
     lastX = x;
     lastY = y;
     side *= -1;
