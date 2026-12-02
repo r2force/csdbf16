@@ -1,0 +1,26 @@
+{% from 'macros/library.html.j2' import section_title %}
+<section id="feedback" class="home-section home-feedback">
+  <div class="container">
+    {{ section_title('ваше мнение важно', 'Оцените нашу работу') }}
+    <div class="feedback-grid">
+      <div class="reveal">
+        <div class="sticker feedback-card">
+          <span class="square-icon" aria-hidden="true">💌</span>
+          <span class="services-star spin-slow" aria-hidden="true">✺</span>
+          <p class="feedback-lead">Просим Вас оценить работу нашей организации, используя ссылку:</p>
+          <a class="btn btn-coral feedback-link" href="https://forms.mkrf.ru/e/2579/xTPLeBU7/?ap_orgcode=030221549" target="_blank" rel="noreferrer">https://forms.mkrf.ru/e/2579/xTPLeBU7/?ap_orgcode=030221549</a>
+          <p>Министерство культуры Российской Федерации приглашает Вас принять участие в оценке удовлетворенности граждан работой государственных и муниципальных организаций культуры: библиотек.</p>
+          <p>Исследование проводится с помощью анонимной анкеты.</p>
+          <p>Анкета заполняется просто. Внимательно прочитайте вопросы анкеты и выберите тот вариант ответа, который является наиболее подходящим для Вас.</p>
+          <p>Обратите внимание - на некоторые вопросы Вы можете давать несколько вариантов ответа или отвечать своими словами.</p>
+        </div>
+      </div>
+      <div class="reveal" style="--delay: 90ms">
+        <figure class="sticker feedback-qr">
+          <img src="{{ asset_url('images/feedback-qr.png') }}" alt="QR-код со ссылкой на анонимную анкету Министерства культуры Российской Федерации" width="500" height="500">
+          <figcaption>Наведите камеру телефона на QR-код — и анкета откроется</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
