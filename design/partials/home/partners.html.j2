@@ -1,0 +1,16 @@
+<nav class="container partner-links" aria-label="Партнёры и полезные ресурсы">
+  <ul>
+    {% for partner in data.partners %}
+    <li>
+      <a href="{{ partner.href }}" aria-label="{{ partner.label }}"{% if partner.get('new_tab') %} target="_blank" rel="noopener"{% endif %}>
+        {% if partner.get('image') %}
+        <img src="{{ asset_url('images/partners/' ~ partner.image) }}" alt="" loading="lazy" decoding="async">
+        <span class="partner-label">{{ partner.label }}</span>
+        {% else %}
+        <span>{{ partner.label }}</span>
+        {% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>

@@ -1,0 +1,26 @@
+- label: Министерство культуры Республики Башкортостан
+  href: https://culture.bashkortostan.ru/
+  image: minkult.webp
+  new_tab: true
+- label: Управление по культуре и искусству Уфы
+  href: https://kulturaufa.ru/
+  image: uprkultura.webp
+  new_tab: true
+- label: Национальная библиотека Республики Башкортостан
+  href: https://www.bashnl.ru/
+  image: bashnl.webp
+  new_tab: true
+- label: Российская государственная детская библиотека
+  href: https://rgdb.ru/
+  image: rgdb.webp
+  new_tab: true
+- label: Национальная электронная детская библиотека
+  href: https://nebdeti.ru/
+  image: nedb.webp
+  new_tab: true
+- label: Национальная электронная библиотека
+  href: https://rusneb.ru/
+  image: neb.webp
+- label: Библиотека ВКонтакте
+  href: https://vk.com/ufacsdb16
+  image: vkontakte.webp

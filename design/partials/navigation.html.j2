@@ -11,6 +11,10 @@
     {% for item in navigation if not item.id and item.href %}
     <a href="{{ item.href }}" target="_blank" rel="noreferrer">{{ item.label }}</a>
     {% endfor %}
+    <button type="button" class="menu-low-vision" data-low-vision-toggle aria-pressed="false" hidden>
+      <img src="{{ asset_url('images/low-vision.png') }}" alt="" width="22" height="14">
+      Версия для слабовидящих
+    </button>
   </div>
 {% endmacro %}
 <header class="site-header">

@@ -15,6 +15,7 @@
         <p>{{ data.library.address }} · {{ data.library.phone }}</p>
       </div>
       <p class="footer-note">Нарисовано с любовью к книгам и зверятам 🐾</p>
+      <p class="footer-cookie"><a href="{{ url_for('cookie-info') }}">Использование cookie</a></p>
       {% if page.id == 'home' %}
       <details class="site-directory" id="site-directory">
         <summary>Карта сайта</summary>

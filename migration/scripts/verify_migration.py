@@ -169,8 +169,10 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
         extra = sorted(mapping.keys() - source_docs.keys())
         raise ValueError(f"Incomplete source URL coverage or duplicate rows. Missing {missing}, unexpected {extra}")
 
+    config = yaml.safe_load((migration / "config/source-sections.yml").read_text(encoding="utf-8"))
+    site_only_pages = config.get("site_only_pages", {})
     manifest = json.loads((output / "_afcms/manifest.json").read_text(encoding="utf-8"))
-    expected_ids = {row["target_id"] for row in rows}
+    expected_ids = {row["target_id"] for row in rows} | site_only_pages.keys()
     published_pages = manifest["pages"]
     missing_ids = sorted(expected_ids - published_pages.keys())
     extra_pages = sorted(
@@ -181,6 +183,9 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
 
     site = yaml.safe_load((root / "site.yml").read_text(encoding="utf-8"))["site"]
     prefix = urlsplit(site["base_url"]).path.rstrip("/")
+    for page_id, route in site_only_pages.items():
+        if published_pages[page_id]["url"] != prefix + route:
+            raise ValueError(f"Route mismatch for site page {page_id}: {route}")
     targets = {}
     for row in rows:
         page_id, route = row["target_id"], row["target_route"]
@@ -207,7 +212,6 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
     if sum(map(len, image_map.values())) != len(image_rows):
         raise ValueError("Duplicate source image mapping for a material")
 
-    config = yaml.safe_load((migration / "config/source-sections.yml").read_text(encoding="utf-8"))
     unavailable = config["unavailable_images"]
     for url in unavailable:
         if media.get(url, {}).get("http_status") != "404":

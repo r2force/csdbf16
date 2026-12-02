@@ -13,6 +13,10 @@ menu_ids:
   /контакты: contacts
   /коллегам: for-colleagues
 
+site_only_pages:
+  cookie-info: /cookie/
+  privacy-policy: /privacy/
+
 unavailable_images:
   https://csdbf16.ufacsdb.ru/images/noConflict.jpg: HTTP 404 in the snapshot and on the source site
 
@@ -22,7 +26,7 @@ unavailable_links:
   - http://csdb.ufanet.ru/images/23.12.2015/01.pdf
 
 contact_email:
-  address: ufacsdb@gmail.com
+  address: ufacsdb@yandex.ru
   archived_fallback: Этот адрес электронной почты защищен от спам-ботов. У вас должен быть включен JavaScript для просмотра.
 
 external_link_overrides:

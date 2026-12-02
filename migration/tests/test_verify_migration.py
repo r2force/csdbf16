@@ -28,14 +28,17 @@ class VerifyMigrationTests(unittest.TestCase):
     def test_rejects_published_page_outside_url_map(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "migration").mkdir()
+            (root / "migration/config").mkdir(parents=True)
             (root / "_afcms").mkdir()
             source = "https://example.test/"
+            (root / "migration/config/source-sections.yml").write_text(
+                "site_only_pages:\n  cookie: /cookie/\n", encoding="utf-8"
+            )
             (root / "migration/url-map.csv").write_text(
                 f"source_url,target_id,target_route\n{source},home,/\n", encoding="utf-8"
             )
             (root / "_afcms/manifest.json").write_text(json.dumps({
-                "pages": {"home": {"url": "/"}, "extra": {"url": "/extra/"}},
+                "pages": {"home": {"url": "/"}, "cookie": {"url": "/cookie/"}, "extra": {"url": "/extra/"}},
             }), encoding="utf-8")
             with ZipFile(root / "snapshot.zip", "w") as archive:
                 archive.writestr("summary.json", json.dumps({"source": source}))
@@ -43,5 +46,5 @@ class VerifyMigrationTests(unittest.TestCase):
                     "source_url": source, "http_status": 200, "semantic_body_file": "home.html",
                 }))
                 archive.writestr("home.html", "<html></html>")
-                with self.assertRaisesRegex(ValueError, r"extra pages: .*'extra', '/extra/'"):
+                with self.assertRaisesRegex(ValueError, r"extra pages: \[\('extra', '/extra/'\)\]$"):
                     verify(root, archive, root, None)

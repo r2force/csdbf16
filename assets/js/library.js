@@ -1,10 +1,15 @@
 import { mountHours } from './hours.js';
+import { lowVisionEnabled } from './site-preferences.js';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const mouse = matchMedia('(hover: hover) and (pointer: fine)');
 const home = document.body.classList.contains('home-page');
 const mobileMenu = document.querySelector('[data-mobile-menu]');
 const mobileToggle = mobileMenu.querySelector('summary');
+
+function reduceMotion() {
+  return motion.matches || lowVisionEnabled();
+}
 
 mobileMenu.addEventListener('click', event => {
   if (event.target.closest('a')) mobileMenu.open = false;
@@ -117,7 +122,7 @@ function particle(content, x, y, size, layer) {
 }
 
 function burst(event, items = ['💛', '⭐', '🐾', '✨', '📖'], count = 12) {
-  if (motion.matches || !Element.prototype.animate) return;
+  if (reduceMotion() || !Element.prototype.animate) return;
   const rect = event.currentTarget.getBoundingClientRect();
   const x = event.detail ? event.clientX : rect.left + rect.width / 2;
   const y = event.detail ? event.clientY : rect.top + rect.height / 2;
@@ -149,7 +154,7 @@ for (const button of document.querySelectorAll('[data-pet]')) {
   const reply = button.parentElement.querySelector('.pet-reply');
   let timer;
   button.addEventListener('click', event => {
-    if (!motion.matches) {
+    if (!reduceMotion()) {
       figure.classList.remove('hop');
       void figure.offsetWidth;
       figure.classList.add('hop');
@@ -183,7 +188,7 @@ if (home && 'IntersectionObserver' in window && !motion.matches) {
 
 for (const card of document.querySelectorAll('[data-tilt]')) {
   card.addEventListener('pointermove', event => {
-    if (!mouse.matches || motion.matches || event.pointerType !== 'mouse') return;
+    if (!mouse.matches || reduceMotion() || event.pointerType !== 'mouse') return;
     const box = card.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width - .5;
     const y = (event.clientY - box.top) / box.height - .5;
@@ -201,7 +206,7 @@ for (const card of document.querySelectorAll('[data-tilt]')) {
 
 const scene = document.querySelector('[data-parallax]');
 scene?.addEventListener('pointermove', event => {
-  if (!mouse.matches || motion.matches || event.pointerType !== 'mouse') return;
+  if (!mouse.matches || reduceMotion() || event.pointerType !== 'mouse') return;
   const rect = scene.getBoundingClientRect();
   scene.style.setProperty('--mx', (event.clientX - rect.left) / rect.width - .5);
   scene.style.setProperty('--my', (event.clientY - rect.top) / rect.height - .5);
@@ -212,7 +217,7 @@ scene?.addEventListener('pointerleave', () => {
 });
 const magnetic = document.querySelector('[data-magnetic]');
 magnetic?.addEventListener('pointermove', event => {
-  if (!mouse.matches || motion.matches || event.pointerType !== 'mouse') return;
+  if (!mouse.matches || reduceMotion() || event.pointerType !== 'mouse') return;
   const box = magnetic.getBoundingClientRect();
   magnetic.style.translate = `${(event.clientX - box.left - box.width / 2) * .25}px ${(event.clientY - box.top - box.height / 2) * .25}px`;
 });
@@ -224,7 +229,7 @@ if (home) {
   let x, y;
   let lastX = 0, lastY = 0, side = 1;
   window.addEventListener('pointermove', event => {
-    if (!mouse.matches || motion.matches || event.pointerType !== 'mouse') return;
+    if (!mouse.matches || reduceMotion() || event.pointerType !== 'mouse') return;
     x = event.clientX;
     y = event.clientY;
     frame ??= requestAnimationFrame(() => {

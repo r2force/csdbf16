@@ -9,6 +9,8 @@
   {% endif %}
   <link rel="stylesheet" href="{{ asset_url('css/fonts.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/site.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/low-vision.css') }}">
+  <link rel="modulepreload" href="{{ asset_url('js/site-preferences.js') }}">
   <script type="module" src="{{ asset_url('js/library.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
@@ -17,5 +19,7 @@
   {% include "partials/navigation.html.j2" %}
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   {% include "partials/footer.html.j2" %}
+  {% include "partials/cookie-notice.html.j2" %}
+  {% include "partials/yandex-metrika.html.j2" %}
 </body>
 </html>
