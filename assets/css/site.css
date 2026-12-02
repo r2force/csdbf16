@@ -252,6 +252,12 @@ button { color: inherit; font: inherit; }
 .ages p { margin-top: .25rem; color: rgb(74 47 39 / .7); font-size: .875rem; font-weight: 600; }
 .ages ul { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
 .ages li { display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: var(--card-color); font: 700 1.125rem/1.75rem var(--display); }
+.services-more { display: grid; gap: 1.25rem; margin-top: 2rem; padding: 1.5rem; background: var(--lilac); }
+.services-more-icon { width: 4rem; height: 4rem; background: var(--sun); font-size: 2rem; rotate: -5deg; }
+.services-more-copy { min-width: 0; align-self: center; }
+.services-more h3 { font-size: 1.25rem; line-height: 1.35; }
+.services-more p { margin-top: .35rem; color: rgb(74 47 39 / .75); font-weight: 600; }
+.services-more-link { justify-self: start; max-width: 100%; white-space: normal; text-align: center; }
 .home-hours { background: rgb(110 193 255 / .3); }
 .hours-grid { align-items: center; }
 .hours-status { position: relative; padding: 1.5rem; background: white; text-align: center; }
@@ -446,6 +452,8 @@ body:has(.calm-page) .site-avatar .animal * { animation: none; }
 }
 @media (min-width: 640px) {
   .card-grid, .service-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .services-more { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 1.5rem 1.75rem; }
+  .services-more-link { grid-column: 1 / -1; }
 }
 @media (min-width: 768px) {
   .header-bar { padding-inline: 1.25rem; }
@@ -468,6 +476,8 @@ body:has(.calm-page) .site-avatar .animal * { animation: none; }
   .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .path-grid > :last-child:nth-child(3n + 1) { grid-column: 2; }
   .services-grid { grid-template-columns: 360px minmax(0, 1fr); }
+  .services-more { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .services-more-link { grid-column: auto; justify-self: end; white-space: nowrap; }
   .hours-grid { grid-template-columns: 320px minmax(0, 1fr); }
   .contacts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
