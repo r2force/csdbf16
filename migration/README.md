@@ -20,6 +20,12 @@ bash migration/tools/check_site.sh 2026-12-02T00:00:00Z
 
 Команды и JSON-вывод сверены со справкой CLI и файлом `afcms/presets/common/AFCMS-CLI.md` внутри wheel. После скачивания и проверки wheel `extract_afcms_wheel_docs.py` обновляет [перечень файлов wheel 0.2.1](reports/wheel-files-0.2.1.txt) и извлекает lock. Запускайте `validate` отдельно, а для `check`, `build` и `report` используйте один `--as-of` в UTC. Preview выдаёт URL с префиксом `/csdbf16/`. Для повторной проверки медленных внешних ссылок можно добавить `--online-timeout 15` к `check --online`. Значение задаётся в секундах для каждой операции сокета. [Проверка версии 0.2.1](reports/afcms-0.2.1-audit-2026-12-02.md) · [Аудит версии 0.2.0](reports/afcms-0.2.0-audit-2026-12-02.md) · [Отчёт по wheel 0.1.0](reports/afcms-wheel-inspected.md)
 
+## SEO-метаданные
+
+Описания находятся в `seo.description` в Front Matter. Для разделов они составлены по их содержимому, для большинства материалов взяты из первых содержательных абзацев. `seo.title` уточняет заголовки в поиске, `seo.image` использует первое подтверждённое изображение материала для предпросмотра ссылки. AFCMS формирует canonical, Open Graph, JSON-LD, `sitemap.xml` и `robots.txt` из метаданных и `site.base_url`.
+
+После повторной материализации сначала выполните `bash migration/tools/check_site.sh`, затем `.venv/bin/python migration/scripts/add_seo_metadata.py` и ещё раз соберите сайт. Скрипт использует уже сверенную сборку `.build/site` и `source-image-map.csv`. Существующие описания и SEO-поля он сохраняет.
+
 ## Воспроизведение переноса разделов
 
 ```sh
