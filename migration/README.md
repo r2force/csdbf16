@@ -6,7 +6,7 @@
 
 ## Установка и проверка
 
-На Linux или macOS нужен Python 3.12+. Установщик скачивает официальный Release wheel AFCMS 0.2.0 по закреплённому URL и сохраняет его в `migration/.cache/`. Перед установкой проверяет SHA-256 wheel, версию и совпадение обоих lock-файлов с файлом внутри wheel. Для зависимостей используется `--require-hashes`. В CI передаётся `--current-env`, локально создаётся `.venv`. `--download-only` проверяет wheel и выводит путь к нему для сборки артефакта снимка.
+На Linux или macOS нужен Python 3.12+. Установщик скачивает официальный Release wheel версии из `afcms-version.txt` по закреплённому URL и сохраняет его в `migration/.cache/`. Перед установкой проверяет SHA-256 wheel, версию и совпадение обоих lock-файлов с файлом внутри wheel. Для зависимостей используется `--require-hashes`. В CI передаётся `--current-env`, локально создаётся `.venv`. `--download-only` проверяет wheel и выводит путь к нему для сборки артефакта снимка.
 
 ```sh
 PYTHON=python3.12 bash migration/tools/install_afcms.sh
@@ -18,7 +18,7 @@ bash migration/tools/check_site.sh 2026-12-02T00:00:00Z
 
 `check_site.sh` запускает `afcms validate` и `afcms build`. Затем `verify_migration.py` сверяет каждый успешный исходный URL с `url-map.csv` и манифестом сборки, а материалы — по заголовку, тексту, семантическим элементам, ссылкам и alt. Сверяет порядок и вложенность меню, ссылки оглавлений и контрольные суммы фактических изображений в сборке. Без явного аргумента дата сборки берётся в UTC из системного времени. PR и deploy запускают эту проверку с одним и тем же установщиком.
 
-Команды и JSON-вывод сверены с `afcms --help`, `afcms context`, `afcms schema` и файлом `afcms/presets/common/AFCMS-CLI.md` внутри wheel. После скачивания и проверки wheel `extract_afcms_wheel_docs.py` обновляет [перечень файлов wheel 0.2.0](reports/wheel-files-0.2.0.txt) и извлекает lock. Запускайте `validate` отдельно, а для `check`, `build` и `report` используйте один `--as-of` в UTC. Preview выдаёт URL с префиксом `/csdbf16/`. [Аудит обновления до 0.2.0](reports/afcms-0.2.0-audit-2026-12-02.md) · [Отчёт по wheel 0.1.0](reports/afcms-wheel-inspected.md)
+Команды и JSON-вывод сверены со справкой CLI и файлом `afcms/presets/common/AFCMS-CLI.md` внутри wheel. После скачивания и проверки wheel `extract_afcms_wheel_docs.py` обновляет [перечень файлов wheel 0.2.1](reports/wheel-files-0.2.1.txt) и извлекает lock. Запускайте `validate` отдельно, а для `check`, `build` и `report` используйте один `--as-of` в UTC. Preview выдаёт URL с префиксом `/csdbf16/`. Для повторной проверки медленных внешних ссылок можно добавить `--online-timeout 15` к `check --online`. Значение задаётся в секундах для каждой операции сокета. [Проверка версии 0.2.1](reports/afcms-0.2.1-audit-2026-12-02.md) · [Аудит версии 0.2.0](reports/afcms-0.2.0-audit-2026-12-02.md) · [Отчёт по wheel 0.1.0](reports/afcms-wheel-inspected.md)
 
 ## Воспроизведение переноса разделов
 

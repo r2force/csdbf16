@@ -16,10 +16,10 @@ if sys.version_info < (3, 12):
     raise SystemExit("AFCMS requires Python 3.12 or newer")
 PY
 
-RELEASE='0.2.0'
+RELEASE='0.2.1'
 WHEEL="migration/.cache/afcms-$RELEASE/afcms-$RELEASE-py3-none-any.whl"
 URL="https://github.com/r2force/AFCMS/releases/download/v$RELEASE/${WHEEL##*/}"
-EXPECTED='ca3e9039fa321494899c50dbd126bc8655f45fd9a494bab1a2801088e72b6b79'
+EXPECTED='8abc7dd3fd527c1298c63688a8d8cfd6136648b8dda86e441cb94b8db3de2690'
 
 if [[ $(cat afcms-version.txt) != "$RELEASE" ]]; then
   printf 'afcms-version.txt differs from the pinned wheel\n' >&2
