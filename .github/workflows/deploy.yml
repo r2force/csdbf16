@@ -28,9 +28,51 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: |
-          python -m pip install --require-hashes -r requirements.lock
-          python -m pip install --no-deps "afcms==$(cat afcms-version.txt)"
+      - name: Install the pinned AFCMS wheel and its locked dependencies
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          run_step() {
+            local label="$1"
+            shift
+            local log_file
+            log_file="$(mktemp)"
+            set +e
+            "$@" 2>&1 | tee "$log_file"
+            local command_status=${PIPESTATUS[0]}
+            set -e
+            if [[ "$command_status" -ne 0 ]]; then
+              message="$(python - "$GITHUB_STEP_SUMMARY" "$log_file" "$label" "$command_status" <<'PY'
+          import sys
+          from pathlib import Path
+          summary_path, log_path, label, status = sys.argv[1:]
+          lines = Path(log_path).read_text(errors='replace').splitlines()
+          details = [line for line in lines if line.startswith('ERROR')] or lines[-25:]
+          text = f'{label} exit={status}' + chr(10) + chr(10).join(details)
+          with Path(summary_path).open('a', encoding='utf-8') as summary:
+              summary.write('```text' + chr(10) + text + chr(10) + '```' + chr(10))
+          print(text.replace('%', '%25').replace(chr(13), '%0D').replace(chr(10), '%0A'))
+          PY
+          )"
+              echo "::error title=Setup failed: $label::$message"
+              rm -f "$log_file"
+              return "$command_status"
+            fi
+            rm -f "$log_file"
+          }
+          run_step wheel-checksum python - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          wheel = Path('migration/vendor/afcms-0.1.0-py3-none-any.whl')
+          expected = '53cf903fb89bfdf242e65e76e5761c7d04ba14635925084a8516f1bcf7092a22'
+          actual = sha256(wheel.read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f'AFCMS wheel SHA-256 mismatch: {actual}')
+          print(f'Wheel SHA-256 verified: {actual}')
+          PY
+          run_step dependencies python -m pip install --require-hashes -r requirements.lock
+          run_step wheel python -m pip install --no-deps migration/vendor/afcms-0.1.0-py3-none-any.whl
+          afcms --version
       - id: build
         run: |
           afcms build --as-of "$(date -u +%FT%TZ)" --format json > "$RUNNER_TEMP/afcms-build.json"

@@ -180,8 +180,8 @@ jobs:
           trap 'status=$?; printf "::error title=Publish diagnostic::command=%s status=%s ref=%s\\n" "$BASH_COMMAND" "$status" "$GITHUB_REF"; git status --short; git diff --cached --stat; exit "$status"' ERR
           set -x
           if [[ "$GITHUB_REF" != "$EXPECTED_REF" ]]; then
-            echo "Refusing to publish migration outside the active Arena branch: $GITHUB_REF" >&2
-            exit 1
+            echo "Publication is restricted to $EXPECTED_REF; validation and build ran, publishing is skipped for $GITHUB_REF." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           for path in \
             .agents .cms README.md afcms-version.txt \
