@@ -1,0 +1,77 @@
+{
+  "$defs": {
+    "ComponentAssets": {
+      "additionalProperties": false,
+      "properties": {
+        "css": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Css",
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "js": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Js",
+          "type": "array"
+        }
+      },
+      "title": "ComponentAssets",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "api_version": {
+      "const": 1,
+      "title": "Api Version",
+      "type": "integer"
+    },
+    "assets": {
+      "$ref": "#/$defs/ComponentAssets"
+    },
+    "dependencies": {
+      "items": {
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "type": "string"
+      },
+      "title": "Dependencies",
+      "type": "array"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "entrypoint": {
+      "default": "template.html.j2",
+      "title": "Entrypoint",
+      "type": "string"
+    },
+    "name": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Name",
+      "type": "string"
+    },
+    "schema": {
+      "default": "schema.json",
+      "title": "Schema",
+      "type": "string"
+    }
+  },
+  "required": [
+    "api_version",
+    "name"
+  ],
+  "title": "ComponentSpec",
+  "type": "object"
+}

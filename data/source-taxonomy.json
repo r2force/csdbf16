@@ -1,0 +1,18 @@
+{
+  "source": "https://csdbf16.ufacsdb.ru/",
+  "status": "partial-observed-section; not a complete Joomla category export",
+  "nodes": [
+    {
+      "id": null,
+      "title": "Новости",
+      "parent_id": null,
+      "observed_from": [
+        "article URL prefix /novosti/",
+        "news archive pagination links",
+        "site menu label"
+      ],
+      "source_cms_category_id": null,
+      "note": "The source category ID and any deeper category ancestry were not exposed in captured semantic HTML."
+    }
+  ]
+}

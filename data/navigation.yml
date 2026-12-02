@@ -1,0 +1,4 @@
+- id: home
+  label: Главная
+- id: news-index
+  label: Новости

@@ -1,0 +1,226 @@
+{
+  "$defs": {
+    "BuildOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "fingerprint_assets": {
+          "default": true,
+          "title": "Fingerprint Assets",
+          "type": "boolean"
+        },
+        "markdown_html": {
+          "default": false,
+          "title": "Markdown Html",
+          "type": "boolean"
+        },
+        "trailing_slash": {
+          "default": true,
+          "title": "Trailing Slash",
+          "type": "boolean"
+        }
+      },
+      "title": "BuildOptions",
+      "type": "object"
+    },
+    "CMS": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1,
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "title": "CMS",
+      "type": "object"
+    },
+    "Paths": {
+      "additionalProperties": false,
+      "properties": {
+        "assets": {
+          "default": "assets",
+          "title": "Assets",
+          "type": "string"
+        },
+        "components": {
+          "default": "components",
+          "title": "Components",
+          "type": "string"
+        },
+        "content": {
+          "default": "content",
+          "title": "Content",
+          "type": "string"
+        },
+        "data": {
+          "default": "data",
+          "title": "Data",
+          "type": "string"
+        },
+        "design": {
+          "default": "design",
+          "title": "Design",
+          "type": "string"
+        },
+        "output": {
+          "default": ".build/site",
+          "title": "Output",
+          "type": "string"
+        },
+        "static": {
+          "default": "static",
+          "title": "Static",
+          "type": "string"
+        }
+      },
+      "title": "Paths",
+      "type": "object"
+    },
+    "Publishing": {
+      "additionalProperties": false,
+      "properties": {
+        "default_status": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "published"
+          ],
+          "title": "Default Status",
+          "type": "string"
+        },
+        "scheduler_enabled": {
+          "default": true,
+          "title": "Scheduler Enabled",
+          "type": "boolean"
+        }
+      },
+      "title": "Publishing",
+      "type": "object"
+    },
+    "QualityOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "levels": {
+          "patternProperties": {
+            "^W[0-9]{3}$": {
+              "enum": [
+                "warning",
+                "error",
+                "off"
+              ],
+              "type": "string"
+            }
+          },
+          "title": "Levels",
+          "type": "object"
+        }
+      },
+      "title": "QualityOptions",
+      "type": "object"
+    },
+    "SEOOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "error_page": {
+          "default": true,
+          "title": "Error Page",
+          "type": "boolean"
+        },
+        "json_ld": {
+          "default": true,
+          "title": "Json Ld",
+          "type": "boolean"
+        },
+        "robots": {
+          "default": true,
+          "title": "Robots",
+          "type": "boolean"
+        },
+        "rss": {
+          "default": true,
+          "title": "Rss",
+          "type": "boolean"
+        },
+        "sitemap": {
+          "default": true,
+          "title": "Sitemap",
+          "type": "boolean"
+        }
+      },
+      "title": "SEOOptions",
+      "type": "object"
+    },
+    "Site": {
+      "additionalProperties": false,
+      "properties": {
+        "base_url": {
+          "title": "Base Url",
+          "type": "string"
+        },
+        "default_layout": {
+          "default": "article",
+          "title": "Default Layout",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "language": {
+          "default": "ru",
+          "pattern": "^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$",
+          "title": "Language",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Name",
+          "type": "string"
+        },
+        "timezone": {
+          "default": "Europe/Moscow",
+          "title": "Timezone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "base_url"
+      ],
+      "title": "Site",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "build": {
+      "$ref": "#/$defs/BuildOptions"
+    },
+    "cms": {
+      "$ref": "#/$defs/CMS"
+    },
+    "paths": {
+      "$ref": "#/$defs/Paths"
+    },
+    "publishing": {
+      "$ref": "#/$defs/Publishing"
+    },
+    "quality": {
+      "$ref": "#/$defs/QualityOptions"
+    },
+    "seo": {
+      "$ref": "#/$defs/SEOOptions"
+    },
+    "site": {
+      "$ref": "#/$defs/Site"
+    }
+  },
+  "required": [
+    "site"
+  ],
+  "title": "SiteConfig",
+  "type": "object"
+}
