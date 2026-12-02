@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analyze_source_snapshot import extract  # noqa: E402
+from clean_legacy_markup import clean_markup  # noqa: E402
 from snapshot_source import Node, TreeParser, normalize, serialize, walk  # noqa: E402
 
 ARTICLE_PATH = re.compile(r"/novosti/(\d+)-", re.IGNORECASE)
@@ -183,6 +184,7 @@ def transform_article_html(
         html = html.replace(token, expression)
     if "MIGRATION_AFCMS_TOKEN_" in html:
         raise ValueError(f"Unresolved Jinja token in source article {source_id}")
+    html = clean_markup(html)
     # AFCMS 0.1.0 uses CommonMark: blank lines terminate raw-HTML blocks.
     # Drop only empty whitespace between adjacent tags so the semantic HTML
     # remains one raw block; textual content and preformatted nodes are intact.

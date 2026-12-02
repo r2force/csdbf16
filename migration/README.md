@@ -33,6 +33,18 @@ bash migration/tools/check_site.sh 2026-12-02T00:00:00Z
 
 `analyze_source_snapshot.py` и `materialize_snapshot.py` сохраняют исторический процесс первого переноса новостей. Для текущего дерева используйте `sync_sections.py`. `inventory_images.py` составляет перечень файлов, форматов и хешей в `migration/images/`. `crawl_source.py` используется для отдельной быстрой инвентаризации URL.
 
+## Очистка разметки материалов
+
+`clean_legacy_markup.py` работает на Python 3.12 с `markdown-it-py` из закреплённого `requirements.lock`. Он обрабатывает `.md`, `.md.j2` и `.html.j2` в `content/`. Скрипт убирает блоки `<style>`, атрибуты оформления и известные директивы Joomla `loadposition`, `loadmodule`, `loadmoduleid`. Он заменяет устаревшие теги или снимает их обёртки, сохраняя содержимое. Front Matter, Markdown-примеры кода, ссылки, Jinja, `alt` и размеры изображений сохраняются. Материализатор применяет ту же очистку при переносе из снимка.
+
+```sh
+.venv/bin/python migration/scripts/clean_legacy_markup.py --write
+.venv/bin/python migration/scripts/clean_legacy_markup.py
+bash migration/tools/check_site.sh 2026-12-02T08:15:00Z
+```
+
+Вызов без `--write` перечисляет файлы, которым нужна очистка, и возвращает код 1, если такие файлы есть.
+
 ## Свежий снимок источника
 
 ```sh

@@ -20,6 +20,14 @@
 
 ## Замечания к AFCMS и комплектному harness
 
+### AFCMS 0.2.1 пропускает устаревшую разметку материалов
+
+На временном сайте с `build.markdown_html: true` команды `validate`, `check` и `build` сохранили в HTML `<center>`, `<font size="4">`, `align`, `style="font-size: 20pt"`, блок `<style>`, `<legacy-widget>` и текст директивы Joomla `{loadposition probe}`. Диагностики не было. Harness для авторов и проверка материалов должны требовать очистки такой разметки с сохранением содержимого. [Требование и приёмка](plan-afcms-improvements-2026-12-02.md#h-p2--удалять-устаревшую-разметку-из-контента) · [Пример скрипта](scripts/clean_legacy_markup.py)
+
+В csdbf16 очищен 231 файл. `bash migration/tools/check_site.sh 2026-12-02T08:15:00Z` сверил 291 исходный URL, 244 страницы, 236 материалов и 457 изображений с архивом. Сравнение DOM до и после очистки подтвердило совпадение тегов, текста и всех атрибутов, кроме удалённых атрибутов оформления. В новости №114 последовательность `&lt;div style=…&gt;` сохранена как текст исходной статьи.
+
+2 декабря 2026 года `curl -sS --max-time 8` для главной страницы источника, `/robots.txt` и `/sitemap.xml` вернул ошибку 6 `Could not resolve host` в текущей среде. Сверка выполнена по закреплённому архиву `migration/artifact/csdbf16.zip`.
+
 ### Проверка качества предлагает неподдерживаемую комбинацию аргументов
 
 `afcms context --task quality --format json` возвращает руководство, которое предлагает запустить `validate`, `check` и `build` с одним `--as-of`. `afcms validate --as-of 2026-12-01T00:00:00Z --format json` возвращает код 2 и `E001`. Поле `commands` при этом предлагает только `afcms check` и `afcms build`, хотя это задача проверки качества. Источники внутри wheel — `afcms/cli.py` и `afcms/presets/common/skills/quality-assurance/SKILL.md`.
