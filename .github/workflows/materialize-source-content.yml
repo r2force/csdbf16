@@ -136,6 +136,14 @@ jobs:
           run_afcms build /tmp/csdbf16-afcms-venv/bin/afcms build --as-of '2026-12-01T00:00:00Z'
           git diff --check
 
+      - name: Upload the built static site
+        uses: actions/upload-artifact@v4
+        with:
+          name: csdbf16-built-site
+          path: .build/site
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Publish generated content on the active Arena branch
         env:
           EXPECTED_REF: refs/heads/arena/82b2fadf-csdbf16
