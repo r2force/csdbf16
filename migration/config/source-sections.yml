@@ -19,6 +19,8 @@ site_only_pages:
 
 unavailable_images:
   https://csdbf16.ufacsdb.ru/images/noConflict.jpg: HTTP 404 in the snapshot and on the source site
+unavailable_image_alt_omissions:
+  https://csdbf16.ufacsdb.ru/images/noConflict.jpg: no conflicts
 
 # GET on 2026-12-02 returned 404 for these two addresses of the same PDF.
 unavailable_links:

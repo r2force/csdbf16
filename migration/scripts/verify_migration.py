@@ -81,18 +81,21 @@ def remove(parent, position, replacement=""):
     parent.remove(node)
 
 
-def cleaned_body(body, url, unavailable, headings, unavailable_links=(), *, omit_article_info=False):
+def cleaned_body(body, url, unavailable, headings, unavailable_links=(), *,
+                 omit_article_info=False, unavailable_image_alt_omissions=None):
     heading = next((node for node in body.iter() if node.tag in headings and text(node)), None)
     if heading is None:
         raise ValueError(f"Missing article heading at {url}")
+    unavailable_image_alt_omissions = unavailable_image_alt_omissions or {}
     for parent in list(body.iter()):
         for position, child in reversed(list(enumerate(parent))):
             if child is heading or child.get("id") == "jb-sn" or "pagenav" in classes(child):
                 remove(parent, position)
             elif omit_article_info and 'article-info' in classes(child):
                 remove(parent, position)
-            elif child.tag == "img" and normalize(child.get("src", ""), url, same_host=False) in unavailable:
-                remove(parent, position, child.get("alt", ""))
+            elif child.tag == "img" and (image_url := normalize(child.get("src", ""), url, same_host=False)) in unavailable:
+                alt = child.get("alt", "")
+                remove(parent, position, "" if unavailable_image_alt_omissions.get(image_url) == alt else alt)
             elif child.tag == "a" and normalize(child.get("href", ""), url, same_host=False) in unavailable_links:
                 child.tag = "span"
                 child.attrib.pop("href")
@@ -317,7 +320,11 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
                 for position, child in reversed(list(enumerate(parent))):
                     if child.tag == 'noscript' and 'data-email-fallback' in child.attrib:
                         remove(parent, position)
-        source_title = cleaned_body(original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()), omit_article_info=page_id == 'article-32')
+        source_title = cleaned_body(
+            original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()),
+            omit_article_info=page_id == 'article-32',
+            unavailable_image_alt_omissions=config.get("unavailable_image_alt_omissions"),
+        )
         if page_id == 'article-114':
             remove_escaped_editor_tags(original)
         heading = content.find("header/h1")

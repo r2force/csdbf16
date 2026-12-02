@@ -69,6 +69,7 @@ def transform_article_html(
     unresolved_links: list[dict],
     page_ids_by_url: dict[str, str] | None = None,
     unavailable_images: frozenset[str] = frozenset(),
+    unavailable_image_alt_omissions: dict[str, str] | None = None,
     title_tag: str = "h2",
     external_link_overrides: dict[str, str] | None = None,
     unavailable_links: frozenset[str] = frozenset(),
@@ -77,6 +78,7 @@ def transform_article_html(
     title_removed = False
     page_ids_by_url = page_ids_by_url or {}
     external_link_overrides = external_link_overrides or {}
+    unavailable_image_alt_omissions = unavailable_image_alt_omissions or {}
 
     def visit(node: Node) -> None:
         nonlocal title_removed
@@ -91,8 +93,9 @@ def transform_article_html(
                 # The Joomla article heading is already stored in front matter.
                 title_removed = True
                 continue
-            if child.tag == "img" and normalize(child.attrs.get("src", ""), source_url, same_host=False) in unavailable_images:
-                if alt := child.attrs.get("alt"):
+            if child.tag == "img" and (image_url := normalize(child.attrs.get("src", ""), source_url, same_host=False)) in unavailable_images:
+                alt = child.attrs.get("alt")
+                if alt and unavailable_image_alt_omissions.get(image_url) != alt:
                     kept.append(alt)
                 continue
             visit(child)

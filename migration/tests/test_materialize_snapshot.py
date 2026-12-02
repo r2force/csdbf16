@@ -84,9 +84,13 @@ class MaterializeSnapshotTests(unittest.TestCase):
         self.assertNotIn("Следующая", result)
         self.assertEqual(unresolved, [])
 
-    def test_article_html_rewrites_section_alias_and_retains_missing_alt(self):
+    def test_article_html_rewrites_section_alias_and_preserves_informative_alt(self):
         parser = materializer.TreeParser()
-        parser.feed('<div class="item-page"><a href="/index.php/услуги#section">Ссылка</a><img src="/missing.jpg" alt="Исходная подпись"></div>')
+        parser.feed(
+            '<div class="item-page"><a href="/index.php/услуги#section">Ссылка</a>'
+            '<img src="/missing.jpg" alt="Исходная подпись">'
+            '<img src="/noConflict.jpg" alt="no conflicts"></div>'
+        )
         container = next(node for node in materializer.walk(parser.root) if node.attrs.get("class") == "item-page")
         base = "https://csdbf16.ufacsdb.ru/"
         result = materializer.transform_article_html(
@@ -99,10 +103,12 @@ class MaterializeSnapshotTests(unittest.TestCase):
             token_map={},
             unresolved_links=[],
             page_ids_by_url={materializer.normalize("/index.php/услуги", base): "services"},
-            unavailable_images=frozenset({base + "missing.jpg"}),
+            unavailable_images=frozenset({base + "missing.jpg", base + "noConflict.jpg"}),
+            unavailable_image_alt_omissions={base + "noConflict.jpg": "no conflicts"},
         )
         self.assertIn("{{ url_for('services', anchor='section') }}", result)
         self.assertIn("Исходная подпись", result)
+        self.assertNotIn("no conflicts", result)
         self.assertNotIn("<img", result)
 
 

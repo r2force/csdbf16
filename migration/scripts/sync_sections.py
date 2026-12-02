@@ -320,6 +320,7 @@ def sync(snapshot: Path, root: Path) -> dict:
             image_targets=targets, article_ids_by_source_id={}, news_id="news-index",
             token_map={}, unresolved_links=link_audit, page_ids_by_url=page_ids_by_url,
             unavailable_images=frozenset(item["image_url"] for item in missing),
+            unavailable_image_alt_omissions=config.get("unavailable_image_alt_omissions"),
             title_tag=article["heading"].tag,
             external_link_overrides=config["external_link_overrides"],
             unavailable_links=frozenset(config.get("unavailable_links", ())),
