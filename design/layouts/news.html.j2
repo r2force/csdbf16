@@ -3,16 +3,10 @@
 {% block content %}
 <article class="container news-archive" data-news>
   <header class="section-title"><p>архив библиотеки</p><h1>{{ page.title }}</h1></header>
-  {{ filters(data.library.news_tags, true) }}
-  {% set ranked = [] %}
-  {% for item in collections.news %}
-    {% set _ = ranked.append((item.metadata.source_id|default(0)|int, item)) %}
-  {% endfor %}
-  {% set other_styles = [('cat', 'sun'), ('squirrel', 'mint'), ('hedgehog', 'sky'), ('bunny', 'bubble'), ('fox', 'coral'), ('owl', 'lilac')] %}
+  {{ filters(data.library.news_tags) }}
   <div class="card-grid" data-news-grid>
-    {% for _, item in ranked|sort(attribute='0', reverse=true) %}
-      {% set animal, color = other_styles[loop.index0 % other_styles|length] %}
-      {{ card(item, data.library.news.get(item.id, {'tag': 'other', 'animal': animal, 'color': color, 'opacity': 40}), data.library.news_tags, 'h2') }}
+    {% for item in collections.news %}
+      {{ card(item, data.library, loop.index0, 'h2') }}
     {% endfor %}
   </div>
   <div class="news-end"><button type="button" class="btn btn-sun" data-more-news hidden>Показать ещё</button></div>

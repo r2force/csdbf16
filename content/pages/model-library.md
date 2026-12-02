@@ -11,3 +11,4 @@ seo:
 
 - [Правила пользования детскими библиотеками](</articles/work/model-library/34/>)
 - [Мы модельная библиотека №47 «РОДник»\.](</articles/work/model-library/33/>)
+- [Постановление](</articles/work/decree/31/>)

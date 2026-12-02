@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html.j2' %}
-{% from 'macros/library.html.j2' import animal %}
+{% from 'macros/library.html.j2' import animal, publication_time %}
 {% set is_news = page.route.startswith('/articles/news/') %}
 {% set style = data.library.news.get(page.id, {'tag': 'other', 'color': 'sun', 'opacity': 50, 'animal': 'cat'}) %}
 {% set calm = style.tag == 'safety' or page.id == 'decree' or page.route.startswith('/articles/work/decree/') %}
@@ -9,7 +9,7 @@
   <article class="sticker reading-card{% if page.id == 'work' %} work-page{% endif %}">
     <header class="reading-title{% if is_news and not calm %} reading-title-illustrated{% endif %}"{% if is_news and not calm %} style="--card-color: color-mix(in srgb, var(--{{ style.color }}) {{ style.opacity }}%, white)"{% endif %}>
       <h1>{{ page.title }}</h1>
-      {% if page.date %}<time datetime="{{ page.date.isoformat() }}">{{ page.date.strftime('%d.%m.%Y') }}</time>{% endif %}
+      {{ publication_time(page.date) }}
       {% if is_news and not calm %}{{ animal(style.animal) }}{% endif %}
     </header>
     <div class="reading-content">

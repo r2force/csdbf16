@@ -1,2 +1,2 @@
 paths: [articles/news]
-order: id
+order: date_desc

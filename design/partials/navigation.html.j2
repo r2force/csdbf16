@@ -1,10 +1,17 @@
 {% from 'macros/library.html.j2' import animal %}
 {% set home_anchors = {'home': 'top', 'news-index': 'news', 'work': 'work', 'contacts': 'contacts'} %}
 {% macro menu_links() %}
-  {% for item in navigation %}
-  <a href="{{ '#' ~ home_anchors[item.id] if page.id == 'home' and item.id in home_anchors else item.href }}"{% if item.id == page.id %} aria-current="page"{% endif %}>{{ 'О работе' if item.id == 'work' else item.label }}</a>
-  {% endfor %}
-  <a class="menu-catalog" href="{{ data.library.catalog }}" target="_blank" rel="noreferrer">📚 Каталог</a>
+  <div class="menu-primary">
+    {% for item in navigation if item.id %}
+    <a href="{{ '#' ~ home_anchors[item.id] if page.id == 'home' and item.id in home_anchors else item.href }}"{% if item.id == page.id %} aria-current="page"{% endif %}>{{ 'О работе' if item.id == 'work' else item.label }}</a>
+    {% endfor %}
+    <a class="menu-catalog" href="{{ data.library.catalog }}" target="_blank" rel="noreferrer">📚 Каталог</a>
+  </div>
+  <div class="menu-secondary">
+    {% for item in navigation if not item.id and item.href %}
+    <a href="{{ item.href }}" target="_blank" rel="noreferrer">{{ item.label }}</a>
+    {% endfor %}
+  </div>
 {% endmacro %}
 <header class="site-header">
   <div class="header-bar sticker" data-header-bar>

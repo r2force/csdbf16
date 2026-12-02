@@ -26,3 +26,7 @@
   <span data-status-text>Режим работы библиотеки</span>
 </span>
 {%- endmacro %}
+
+{% macro publication_time(date) -%}
+{% if date %}<time datetime="{{ date.isoformat() }}">{{ date.strftime('%d.%m.%Y') }}</time>{% endif %}
+{%- endmacro %}

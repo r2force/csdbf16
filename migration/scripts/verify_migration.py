@@ -8,6 +8,8 @@ import io
 import json
 import re
 from collections import defaultdict
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -104,6 +106,26 @@ def menu_links(menu, resolve):
     return entries
 
 
+def without_moved_links(entries, moved_urls):
+    return [
+        (label, href, without_moved_links(children, moved_urls))
+        for label, href, children in entries if href not in moved_urls
+    ]
+
+
+def check_publication_time(node, date):
+    return node is not None and node.get('datetime') == date.isoformat() and text(node) == date.strftime('%d.%m.%Y')
+
+
+def verify_news_cards(document, expected):
+    cards = document.findall('.//a[@data-news-card]')
+    if [card.get('href') for card in cards] != list(expected):
+        raise ValueError('News cards differ from the publication order in the RSS inventory')
+    for card in cards:
+        if not check_publication_time(card.find('.//time'), expected[card.get('href')]):
+            raise ValueError(f"Missing or incorrect publication date on news card {card.get('href')}")
+
+
 def csv_rows(path):
     with path.open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
@@ -176,10 +198,50 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
             return prefix + row["target_route"] + ("#" + fragment if fragment else "")
         return config["external_link_overrides"].get(absolute, absolute or raw)
 
-    rendered_menu = parse(targets["home"].read_bytes()).find('.//details[@id="site-directory"]/nav/ul')
+    home = parse(targets['home'].read_bytes())
+    rendered_menu = home.find('.//details[@id="site-directory"]/nav/ul')
     original_menu = next(node for node in source_docs[source_home].iter("ul") if "mnu_mainmenu" in classes(node))
-    if rendered_menu is None or menu_links(original_menu, lambda url: target_href(url, source_home)) != menu_links(rendered_menu, lambda url: url):
+    source_menu = menu_links(original_menu, lambda url: target_href(url, source_home))
+    information = {
+        'https://csdb.ufanet.ru/content/category/42/99/399/',
+        'http://csdb.ufanet.ru/content/view/11069/394/',
+    }
+    colleagues = published_pages['for-colleagues']['url']
+    moved_urls = information | {colleagues, published_pages['decree']['url']}
+    expected_menu = without_moved_links(source_menu, moved_urls)
+    if rendered_menu is None or expected_menu != menu_links(rendered_menu, lambda url: url):
         raise ValueError("Published main menu differs from the source hierarchy or destinations")
+    navigation = home.findall('.//header//nav')
+    if len(navigation) != 2:
+        raise ValueError('Missing desktop or mobile navigation')
+    for nav in navigation:
+        secondary = nav.find('div[@class="menu-secondary"]')
+        if secondary is None or {a.get('href') for a in secondary.findall('a')} != information:
+            raise ValueError('Missing information links in the main navigation')
+        if colleagues in {a.get('href') for a in nav.iter('a')}:
+            raise ValueError('The colleagues link belongs in the path card')
+    cards = home.find('.//div[@class="card-grid path-grid"]')
+    if cards is None or colleagues not in {a.get('href') for a in cards.iter('a')}:
+        raise ValueError('Missing the colleagues path card')
+    model_library = parse(targets['model-library'].read_bytes()).find('.//main//article')
+    decree = published_pages['article-31']['url']
+    if model_library is None or decree not in {a.get('href') for a in model_library.iter('a')}:
+        raise ValueError('The model library section must link directly to the decree material')
+
+    publications = {}
+    news_routes = {row['target_id']: prefix + row['target_route'] for row in rows if row['target_route'].startswith('/articles/news/')}
+    for entry in csv_rows(migration / 'reports/news-publication-dates.csv'):
+        page_id = entry['target_id']
+        date = datetime.fromisoformat(entry['published_at'])
+        source = mapping.get(entry['source_url'])
+        if page_id in publications or not source or source['target_id'] != page_id or date != parsedate_to_datetime(entry['rss_pub_date']):
+            raise ValueError(f'Invalid source record for the publication date of {page_id}')
+        publications[page_id] = date
+    if publications.keys() != news_routes.keys():
+        raise ValueError('RSS publication date coverage differs from the migrated news')
+    ordered_news = {news_routes[page_id]: date for page_id, date in sorted(publications.items(), key=lambda item: item[1], reverse=True)}
+    verify_news_cards(home, dict(list(ordered_news.items())[:15]))
+    verify_news_cards(parse(targets['news-index'].read_bytes()), ordered_news)
 
     materials, used_images = set(), set()
     for url, doc in source_docs.items():
@@ -212,6 +274,8 @@ def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | N
             original = next(node for node in parse(markup).iter() if "item-page" in classes(node))
         source_title = cleaned_body(original, url, unavailable, {"h2", "h1"}, config.get("unavailable_links", ()))
         heading = content.find("header/h1")
+        if page_id in publications and not check_publication_time(content.find('header/time'), publications[page_id]):
+            raise ValueError(f'Missing or incorrect publication date on article {url}')
         content = content.find('div[@class="reading-content"]')
         if heading is None or content is None:
             raise ValueError(f"Missing article heading or text at {url}")

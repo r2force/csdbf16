@@ -1,7 +1,5 @@
 catalog: http://csdb.ufanet.ru/component/option,com_wrapper/Itemid,235/
 request: https://forms.yandex.ru/u/68cb943b49363926fd5c2e25/
-safety: https://csdb.ufanet.ru/content/category/42/99/399/
-svo: http://csdb.ufanet.ru/content/view/11069/394/
 address: Уфа, ул. Олимпийская, 3а
 postal_code: '450077'
 phone: 267-20-44
@@ -38,6 +36,11 @@ paths:
   animal: hedgehog
   color: coral
   id: pavlov-spring
+- title: Коллегам
+  text: Материалы для коллег
+  animal: owl
+  color: lilac
+  id: for-colleagues
 services:
 - icon: 📚
   text: Книги — домой, на целый срок

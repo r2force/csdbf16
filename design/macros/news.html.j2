@@ -1,16 +1,22 @@
-{% from 'macros/library.html.j2' import animal %}
-{% macro filters(tags, archive=false) -%}
+{% from 'macros/library.html.j2' import animal, publication_time %}
+{% macro filters(tags, available=none) -%}
 <div class="news-filters" role="group" aria-label="Фильтр новостей" data-news-filters hidden>
-  {% for key, label in tags.items() %}
+  {% for key, label in tags.items() if available is none or key == 'all' or key in available %}
   <button type="button" class="chip" data-filter="{{ key }}" aria-pressed="{{ 'true' if key == 'all' else 'false' }}">{{ label }}</button>
   {% endfor %}
-  {% if archive %}<button type="button" class="chip" data-filter="other" aria-pressed="false">Другие новости</button>{% endif %}
+  {% if available is none or 'other' in available %}<button type="button" class="chip" data-filter="other" aria-pressed="false">Другие новости</button>{% endif %}
 </div>
 {%- endmacro %}
 
-{% macro card(news, style, tags, heading="h3") -%}
+{% macro card(news, library, index, heading="h3") -%}
+{% set palette = [('cat', 'sun'), ('squirrel', 'mint'), ('hedgehog', 'sky'), ('bunny', 'bubble'), ('fox', 'coral'), ('owl', 'lilac')] %}
+{% set animal_name, color = palette[index % palette|length] %}
+{% set style = library.news.get(news.id, {'tag': 'other', 'animal': animal_name, 'color': color, 'opacity': 40}) %}
 <a href="{{ url_for(news.id) }}" class="sticker news-card tilt" data-tilt="6" data-news-card="{{ style.tag }}" style="--card-color: color-mix(in srgb, var(--{{ style.color }}) {{ style.opacity }}%, transparent)">
-  <span class="news-tag">{{ tags.get(style.tag, 'Новости') }}</span>
+  <div class="news-card-meta">
+    <span class="news-tag">{{ library.news_tags.get(style.tag, 'Новости') }}</span>
+    {{ publication_time(news.date) }}
+  </div>
   <{{ heading }}>{{ news.title }}</{{ heading }}>
   {{ animal(style.animal, 'news-animal') }}
 </a>

@@ -10,7 +10,6 @@ seo:
 ---
 
 - [Досуг Шакши](</work/shaksha-leisure/>)
-- [Постановление](</work/decree/>)
 - [Мы модельная библиотека](</work/model-library/>)
 - [Режим работы](</work/hours/>)
 - [Услуги](</work/services/>)

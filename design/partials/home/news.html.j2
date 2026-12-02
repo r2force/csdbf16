@@ -3,12 +3,15 @@
 <section id="news" class="home-section home-news" data-news>
   <div class="container">
     {{ section_title('свежие новости', 'Что у нас случилось') }}
-    {{ filters(data.library.news_tags) }}
+    {% set latest = collections.news[:15] %}
+    {% set categories = [] %}
+    {% for item in latest %}
+      {% set _ = categories.append(data.library.news.get(item.id, {}).get('tag', 'other')) %}
+    {% endfor %}
+    {{ filters(data.library.news_tags, categories) }}
     <div class="card-grid" data-news-grid>
-      {% for id, style in data.library.news.items() %}
-        {% for item in collections.news|selectattr('id', 'equalto', id) %}
-        {{ card(item, style, data.library.news_tags) }}
-        {% endfor %}
+      {% for item in latest %}
+        {{ card(item, data.library, loop.index0) }}
       {% endfor %}
     </div>
     <div class="news-end"><a href="{{ url_for('news-index') }}" class="btn btn-sun">📰 Весь архив новостей</a></div>
