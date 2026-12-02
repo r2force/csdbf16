@@ -2,3 +2,11 @@
   label: Главная
 - id: news-index
   label: Новости
+- id: work
+  label: Информация о работе
+- id: pavlov-spring
+  label: Павлов родник
+- id: contacts
+  label: Контакты
+- id: for-colleagues
+  label: Коллегам

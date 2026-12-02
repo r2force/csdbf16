@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Compare the materialized site with the archived source DOM and media hashes."""
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import re
+from collections import defaultdict
+from hashlib import sha256
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+from zipfile import ZipFile
+
+import html5lib
+import yaml
+from PIL import Image
+
+from snapshot_source import ROOT, normalize
+
+CONTENT_TAGS = {
+    "a", "p", "ol", "ul", "li", "table", "thead", "tbody", "tr", "th", "td",
+    "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "img", "figure", "figcaption",
+}
+
+
+def parse(markup):
+    if isinstance(markup, bytes):
+        markup = markup.decode("utf-8")
+    return html5lib.HTMLParser(namespaceHTMLElements=False).parse(markup)
+
+
+def classes(node):
+    return set(node.get("class", "").split())
+
+
+def text(node):
+    return re.sub(r"\s+", " ", "".join(node.itertext())).strip()
+
+
+def remove(parent, position, replacement=""):
+    node = list(parent)[position]
+    remainder = replacement + (node.tail or "")
+    if position:
+        previous = list(parent)[position - 1]
+        previous.tail = (previous.tail or "") + remainder
+    else:
+        parent.text = (parent.text or "") + remainder
+    parent.remove(node)
+
+
+def cleaned_body(body, url, unavailable, headings):
+    heading = next((node for node in body.iter() if node.tag in headings and text(node)), None)
+    if heading is None:
+        raise ValueError(f"Missing article heading at {url}")
+    for parent in list(body.iter()):
+        for position, child in reversed(list(enumerate(parent))):
+            if child is heading or child.get("id") == "jb-sn" or "pagenav" in classes(child):
+                remove(parent, position)
+            elif child.tag == "img" and normalize(child.get("src", ""), url, same_host=False) in unavailable:
+                remove(parent, position, child.get("alt", ""))
+    return text(heading)
+
+
+def menu_links(menu, resolve):
+    entries = []
+    for li in menu.findall("li"):
+        link = li.find("a")
+        branch = li.find("ul")
+        entries.append((text(link), resolve(link.get("href")), menu_links(branch, resolve) if branch is not None else []))
+    return entries
+
+
+def csv_rows(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def verify(root: Path, archive: ZipFile, output: Path, source_override: Path | None) -> dict:
+    migration = root / "migration"
+    read_source = (lambda name: (source_override / name).read_bytes()) if source_override else archive.read
+    records = [json.loads(line) for line in read_source("pages.jsonl").splitlines()]
+    source_home = json.loads(read_source("summary.json"))["source"]
+    source_docs = {
+        row["source_url"]: parse(read_source(row["semantic_body_file"]))
+        for row in records if row.get("http_status") == 200 and row.get("semantic_body_file")
+    }
+    rows = csv_rows(migration / "url-map.csv")
+    mapping = {row["source_url"]: row for row in rows}
+    if len(rows) != len(mapping) or source_docs.keys() != mapping.keys():
+        missing = sorted(source_docs.keys() - mapping.keys())
+        extra = sorted(mapping.keys() - source_docs.keys())
+        raise ValueError(f"Incomplete source URL coverage or duplicate rows. Missing {missing}, unexpected {extra}")
+
+    manifest = json.loads((output / "_afcms/manifest.json").read_text(encoding="utf-8"))
+    site = yaml.safe_load((root / "site.yml").read_text(encoding="utf-8"))["site"]
+    prefix = urlsplit(site["base_url"]).path.rstrip("/")
+    targets = {}
+    for row in rows:
+        page_id, route = row["target_id"], row["target_route"]
+        if manifest["pages"].get(page_id, {}).get("url") != prefix + route:
+            raise ValueError(f"Route mismatch for {row['source_url']}: {page_id}, {route}")
+        if page_id not in targets:
+            page_file = output / route.strip("/") / "index.html"
+            targets[page_id] = page_file
+
+    image_rows = csv_rows(migration / "source-image-map.csv")
+    media = {row["source_url"]: row for row in csv.DictReader(io.StringIO(archive.read("media.csv").decode("utf-8")))}
+    image_map = defaultdict(dict)
+    for row in image_rows:
+        url = row["source_image_url"]
+        page_id = mapping[row["article_url"]]["target_id"]
+        image_map[page_id][url] = row["target_path"]
+        asset = root / row["target_path"]
+        if sha256(asset.read_bytes()).hexdigest() != media[url]["sha256"]:
+            raise ValueError(f"Asset differs from source media: {asset}")
+        with Image.open(asset) as image:
+            image.load()
+            if image.format != media[url]["format"]:
+                raise ValueError(f"Invalid image format: {asset}")
+    if sum(map(len, image_map.values())) != len(image_rows):
+        raise ValueError("Duplicate source image mapping for a material")
+
+    config = yaml.safe_load((migration / "config/source-sections.yml").read_text(encoding="utf-8"))
+    unavailable = config["unavailable_images"]
+    for url in unavailable:
+        if media.get(url, {}).get("http_status") != "404":
+            raise ValueError(f"Review obsolete image exception: {url}")
+    def target_href(raw, source_url):
+        absolute = normalize(raw, source_url, same_host=False)
+        row = mapping.get(absolute)
+        if row:
+            fragment = urlsplit(raw).fragment
+            return prefix + row["target_route"] + ("#" + fragment if fragment else "")
+        return absolute or raw
+
+    rendered_menu = parse(targets["home"].read_bytes()).find(".//main/article/ul")
+    original_menu = next(node for node in source_docs[source_home].iter("ul") if "mnu_mainmenu" in classes(node))
+    if menu_links(original_menu, lambda url: target_href(url, source_home)) != menu_links(rendered_menu, lambda url: url):
+        raise ValueError("Published main menu differs from the source hierarchy or destinations")
+
+    materials, used_images = set(), set()
+    for url, doc in source_docs.items():
+        row = mapping[url]
+        page_id = row["target_id"]
+        if page_id == "home":
+            continue
+        output_dom = parse(targets[page_id].read_bytes())
+        content = output_dom.find(".//main/article")
+        items = [node for node in doc.iter() if "item-page" in classes(node)]
+        if not items:
+            rendered_links = {link.get("href") for link in content.iter("a")}
+            for listing in (node for node in doc.iter() if classes(node) & {"category-list", "blog", "blog-featured"}):
+                for link in (link for link in listing.iter("a") if link.get("href")):
+                    target = mapping.get(normalize(link.get("href"), url))
+                    if target and target["target_id"] not in {page_id, "home"}:
+                        if prefix + target["target_route"] not in rendered_links:
+                            raise ValueError(f"Missing listing link from {url} to {link.get('href')}")
+            continue
+        if len(items) != 1:
+            raise ValueError(f"Ambiguous source article: {url}")
+        original = items[0]
+        if page_id == "contacts":
+            email = config["contact_email"]
+            markup = read_source(next(row["semantic_body_file"] for row in records if row["source_url"] == url)).decode("utf-8")
+            address = email["address"]
+            markup = markup.replace(email["archived_fallback"], f'<a href="mailto:{address}">{address}</a>')
+            original = next(node for node in parse(markup).iter() if "item-page" in classes(node))
+        source_title = cleaned_body(original, url, unavailable, {"h2", "h1"})
+        built_title = cleaned_body(content, url, {}, {"h1"})
+        if source_title != built_title or text(original) != text(content):
+            raise ValueError(f"Normalized title or body text differs at {url}")
+        if [n.tag for n in original.iter() if n.tag in CONTENT_TAGS] != [n.tag for n in content.iter() if n.tag in CONTENT_TAGS]:
+            raise ValueError(f"Semantic HTML sequence differs at {url}")
+
+        for source_image, built_image in zip(original.iter("img"), content.iter("img"), strict=True):
+            source_image_url = normalize(source_image.get("src", ""), url, same_host=False)
+            asset = image_map[page_id].get(source_image_url)
+            if not asset:
+                raise ValueError(f"No mapped asset for {source_image_url} at {url}")
+            destination = unquote(urlsplit(built_image.get("src", "")).path).removeprefix(prefix).lstrip("/")
+            if destination not in manifest["files"] or not destination.endswith("/" + asset.removeprefix("assets/")):
+                raise ValueError(f"Unexpected image destination at {url}: {destination}")
+            digest = media[source_image_url]["sha256"]
+            if manifest["files"][destination] != digest or sha256((output / destination).read_bytes()).hexdigest() != digest:
+                raise ValueError(f"Built image checksum differs from source at {url}: {destination}")
+            if (source_image.get("alt") or "") != built_image.get("alt"):
+                raise ValueError(f"Image alt differs at {url}: {destination}")
+            used_images.add((page_id, source_image_url))
+
+        for source_link, built_link in zip(original.iter("a"), content.iter("a"), strict=True):
+            old_href, new_href = source_link.get("href"), built_link.get("href")
+            if not old_href:
+                continue
+            image_url = normalize(old_href, url, same_host=False)
+            if image_url in image_map[page_id]:
+                expected_suffix = "/" + image_map[page_id][image_url].removeprefix("assets/")
+                if not unquote(urlsplit(new_href).path).endswith(expected_suffix):
+                    raise ValueError(f"Image link differs at {url}: {new_href}")
+            else:
+                expected_href = target_href(old_href, url)
+                actual_href = new_href if image_url in mapping else normalize(new_href or "", url, same_host=False) or new_href
+                if expected_href != actual_href:
+                    raise ValueError(f"Link differs at {url}: {old_href} -> {new_href}")
+        materials.add(page_id)
+
+    if used_images != {(page_id, url) for page_id, images in image_map.items() for url in images}:
+        raise ValueError("Unused or unverified images in the migration map")
+    inventory = json.loads((migration / "source-inventory.json").read_text(encoding="utf-8"))["articles"]
+    if len(inventory) != len(materials) or {row["target_id"] for row in inventory} != materials:
+        raise ValueError("Source article inventory differs from the observed material set")
+    return {"source_urls": len(mapping), "target_pages": len(targets), "materials": len(materials), "images": len(used_images)}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--archive", type=Path)
+    parser.add_argument("--source-snapshot", type=Path, help="Use fresh source HTML with archived media hashes")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    try:
+        with ZipFile(args.archive or root / "migration/artifact/csdbf16.zip") as archive:
+            report = verify(root, archive, args.output or root / ".build/site", args.source_snapshot)
+    except (ValueError, KeyError, OSError) as error:
+        parser.exit(1, f"Migration verification failed: {error}\n")
+    print(json.dumps(report, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

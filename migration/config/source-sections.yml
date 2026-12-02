@@ -1,0 +1,21 @@
+# Paths below are decoded Joomla menu paths relative to /index.php.
+menu_ids:
+  /: home
+  /novosti: news-index
+  /информация-о-работе: work
+  /информация-о-работе/досуги-шакши: shaksha-leisure
+  /информация-о-работе/постановление: decree
+  /информация-о-работе/мы-модельная-библиотека: model-library
+  /информация-о-работе/режим-работы: hours
+  /информация-о-работе/услуги: services
+  /информация-о-работе/пушкинская-карта: pushkin-card
+  /павлов-родник: pavlov-spring
+  /контакты: contacts
+  /коллегам: for-colleagues
+
+unavailable_images:
+  https://csdbf16.ufacsdb.ru/images/noConflict.jpg: HTTP 404 in the snapshot and on the source site
+
+contact_email:
+  address: ufacsdb@gmail.com
+  archived_fallback: Этот адрес электронной почты защищен от спам-ботов. У вас должен быть включен JavaScript для просмотра.

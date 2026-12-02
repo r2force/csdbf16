@@ -3,7 +3,7 @@
 # All outputs stay inside the Actions artifact directory; repository inputs are untouched.
 set -u
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-OUT=${1:-"$ROOT/migration/cache/source-snapshot"}
+OUT=${1:-"$ROOT/migration/.cache/source-snapshot"}
 mkdir -p "$OUT/vendor" "$OUT/provided-images"
 
 WHEEL_URL='https://github.com/r2force/AFCMS/releases/download/v0.1.0/afcms-0.1.0-py3-none-any.whl'

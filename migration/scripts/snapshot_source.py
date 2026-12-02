@@ -104,7 +104,7 @@ def serialize(node: Node) -> str:
     return f"<{node.tag}{attrs}>{inside}</{node.tag}>"
 
 
-def normalize(url: str, base: str, same_host: bool = True) -> str | None:
+def normalize(url: str, base: str, same_host: bool = True, *, allow_non_page: bool = False) -> str | None:
     url = html.unescape(url.strip())
     if not url or url.startswith(("#", "data:", "javascript:", "mailto:", "tel:")):
         return None
@@ -114,7 +114,7 @@ def normalize(url: str, base: str, same_host: bool = True) -> str | None:
         return None
     if same_host and parts.hostname.lower() != urllib.parse.urlsplit(base).hostname.lower():
         return None
-    if same_host and parts.path.lower().endswith(NON_PAGE_SUFFIXES):
+    if same_host and not allow_non_page and parts.path.lower().endswith(NON_PAGE_SUFFIXES):
         return None
     tracking = {"fbclid", "gclid", "dclid", "msclkid", "mc_cid", "mc_eid", "_ga", "phpsessid", "sessionid", "sid"}
     query = [(key, value) for key, value in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
@@ -198,7 +198,7 @@ def safe_ext(url: str, content_type: str, fmt: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default=DEFAULT_BASE)
-    parser.add_argument("--output", default="migration/cache/source-snapshot")
+    parser.add_argument("--output", default="migration/.cache/source-snapshot")
     parser.add_argument("--max-pages", type=int, default=2500)
     parser.add_argument("--max-images", type=int, default=2500)
     parser.add_argument("--max-image-bytes", type=int, default=20 * 1024 * 1024)
@@ -232,13 +232,16 @@ def main() -> int:
     seen_sitemaps = set()
     while sitemap_urls and len(seen_sitemaps) < 30:
         sitemap = sitemap_urls.pop(0)
-        normalized_map = normalize(sitemap, base, same_host=True)
+        normalized_map = normalize(sitemap, base, same_host=True, allow_non_page=True)
         if not normalized_map or normalized_map in seen_sitemaps: continue
         seen_sitemaps.add(normalized_map)
         try:
             status, headers, data, final = get(normalized_map, args.timeout, args.max_html_bytes)
             if urllib.parse.urlsplit(final).hostname != source_host:
                 raise ValueError(f"cross-host sitemap redirect: {final}")
+            if status != 200:
+                report["sitemaps"].append({"url": normalized_map, "status": status, "locations": 0})
+                continue
             xml = ET.fromstring(data)
             root_name = xml.tag.rsplit("}", 1)[-1].lower()
             locs = [e.text.strip() for e in xml.iter() if e.tag.rsplit("}", 1)[-1].lower() == "loc" and e.text]
@@ -329,7 +332,8 @@ def main() -> int:
             body = next((n for n in nodes if n.tag == "body"), dom.root)
             digest = hashlib.sha256(page_url.encode("utf-8")).hexdigest()
             page_file = pages_dir / f"{digest}.html"
-            page_file.write_text(serialize(body), encoding="utf-8", newline="\n")
+            markup = serialize(body).replace("\r\n", "\n").replace("\r", "\n")
+            page_file.write_text(markup, encoding="utf-8", newline="\n")
             internal_links = list(dict.fromkeys(a["url"] for a in anchors))
             for link in internal_links:
                 if link not in visited and link not in pending: pending.append(link)
@@ -421,7 +425,7 @@ def main() -> int:
         media_stream.flush()
         if index == 0 or (index + 1) % 25 == 0:
             print(f"Media progress: {index + 1}/{len(media_refs)} URLs, {report['media_downloaded']} downloaded, {total_media_bytes} bytes", flush=True)
-        if result["status"] != "skipped-host-after-consecutive-network-failures":
+        if not result["status"].startswith("skipped-"):
             time.sleep(args.delay)
     media_stream.close()
     report["media_hosts_circuit_opened"] = sorted(unavailable_media_hosts)

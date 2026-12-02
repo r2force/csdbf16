@@ -154,7 +154,7 @@ def extract(snapshot: Path) -> tuple[list[dict], dict]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--snapshot", default="migration/cache/source-snapshot")
+    parser.add_argument("--snapshot", default="migration/.cache/source-snapshot")
     parser.add_argument("--csv", default="migration/reports/source-article-candidates-2026-12-01.csv")
     parser.add_argument("--image-csv", default="migration/reports/source-image-candidates-2026-12-01.csv")
     args = parser.parse_args()

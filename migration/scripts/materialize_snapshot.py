@@ -15,7 +15,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -66,9 +66,13 @@ def transform_article_html(
     news_id: str,
     token_map: dict[str, str],
     unresolved_links: list[dict],
+    page_ids_by_url: dict[str, str] | None = None,
+    unavailable_images: frozenset[str] = frozenset(),
+    title_tag: str = "h2",
 ) -> str:
     root = clone_node(container)
     title_removed = False
+    page_ids_by_url = page_ids_by_url or {}
 
     def visit(node: Node) -> None:
         nonlocal title_removed
@@ -79,10 +83,13 @@ def transform_article_html(
                 continue
             if excluded(child):
                 continue
-            if not title_removed and child.tag == "h2":
-                # The first h2 is the Joomla article heading already stored in
-                # front matter. Other article headings remain in the body.
+            if not title_removed and child.tag == title_tag:
+                # The Joomla article heading is already stored in front matter.
                 title_removed = True
+                continue
+            if child.tag == "img" and normalize(child.attrs.get("src", ""), source_url, same_host=False) in unavailable_images:
+                if alt := child.attrs.get("alt"):
+                    kept.append(alt)
                 continue
             visit(child)
             kept.append(child)
@@ -142,7 +149,11 @@ def transform_article_html(
                 if page_url:
                     path = urlsplit(page_url).path.lower().rstrip("/")
                     match = ARTICLE_PATH.search(urlsplit(page_url).path)
-                    if match and match.group(1) in article_ids_by_source_id:
+                    if page_id := page_ids_by_url.get(page_url):
+                        fragment = unquote(urlsplit(raw).fragment)
+                        anchor = f", anchor={jinja_string(fragment)}" if fragment else ""
+                        node.attrs["href"] = jinja_token(token_map, f"{{{{ url_for({jinja_string(page_id)}{anchor}) }}}}")
+                    elif match and match.group(1) in article_ids_by_source_id:
                         page_id = article_ids_by_source_id[match.group(1)]
                         node.attrs["href"] = jinja_token(token_map, f"{{{{ url_for({jinja_string(page_id)}) }}}}")
                     elif path in {"/novosti", "/index.php/novosti"}:
@@ -464,7 +475,7 @@ def materialize(snapshot: Path, site_root: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--snapshot", default="migration/cache/source-snapshot")
+    parser.add_argument("--snapshot", default="migration/.cache/source-snapshot")
     parser.add_argument("--root", default=".")
     parser.add_argument("--preset-root", required=True, help="Root initialized by afcms init-site 0.1.0")
     args = parser.parse_args()

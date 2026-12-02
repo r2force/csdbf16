@@ -23,4 +23,5 @@ site/vendor/
 
 # Temporary source downloads and local AFCMS build outputs
 /migration/cache/
+/migration/.cache/
 /.build/

@@ -1,2 +1,14 @@
 - id: news
   label: Новости
+- id: work
+  label: Информация о работе
+- id: shaksha-leisure
+  label: Досуг Шакши
+- id: decree
+  label: Постановление
+- id: model-library
+  label: Мы модельная библиотека
+- id: pavlov-spring
+  label: Павлов родник
+- id: for-colleagues
+  label: Коллегам

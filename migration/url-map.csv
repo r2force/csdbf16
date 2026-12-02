@@ -220,3 +220,73 @@ source_id,title,source_url,target_id,target_route,status
 38,Башкирское слово - башкирское чудо,https://csdbf16.ufacsdb.ru/index.php/novosti/38-%D0%B1%D0%B0%D1%88%D0%BA%D0%B8%D1%80%D1%81%D0%BA%D0%BE%D0%B5-%D1%81%D0%BB%D0%BE%D0%B2%D0%BE-%D0%B1%D0%B0%D1%88%D0%BA%D0%B8%D1%80%D1%81%D0%BA%D0%BE%D0%B5-%D1%87%D1%83%D0%B4%D0%BE,article-38,/articles/news/38/,materialized; candidate coverage only
 27,Государственные символы Башкортостана,https://csdbf16.ufacsdb.ru/index.php/novosti/27-%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5-%D1%81%D0%B8%D0%BC%D0%B2%D0%BE%D0%BB%D1%8B-%D0%B1%D0%B0%D1%88%D0%BA%D0%BE%D1%80%D1%82%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%B0,article-27,/articles/news/27/,materialized; candidate coverage only
 26,Олимпийские виды спорта,https://csdbf16.ufacsdb.ru/index.php/novosti/26-%D0%BE%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B5-%D0%B2%D0%B8%D0%B4%D1%8B-%D1%81%D0%BF%D0%BE%D1%80%D1%82%D0%B0,article-26,/articles/news/26/,materialized; candidate coverage only
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/,home,/,materialized
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php,home,/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti,news-index,/news/,materialized
+,Информация о работе,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5,work,/work/,materialized
+,Досуг Шакши,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8,shaksha-leisure,/work/shaksha-leisure/,materialized
+,Постановление,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5,decree,/work/decree/,materialized
+,Мы модельная библиотека,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0,model-library,/work/model-library/,materialized
+,Режим работы,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D1%80%D0%B5%D0%B6%D0%B8%D0%BC-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B,hours,/work/hours/,materialized
+,Услуги,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8,services,/work/services/,materialized
+,Пушкинская карта,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BF%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F-%D0%BA%D0%B0%D1%80%D1%82%D0%B0,pushkin-card,/work/pushkin-card/,materialized
+,Павлов родник,https://csdbf16.ufacsdb.ru/index.php/%D0%BF%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2-%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA,pavlov-spring,/pavlov-spring/,materialized
+,Контакты,https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D1%8B,contacts,/contacts/,materialized
+,Коллегам,https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BB%D0%BB%D0%B5%D0%B3%D0%B0%D0%BC,for-colleagues,/for-colleagues/,materialized
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=5,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=10,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=15,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=20,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=25,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=30,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=35,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=40,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=45,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=220,news-index,/news/,merged-index
+34,Правила пользования детскими библиотеками,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/34-%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0-%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D0%B4%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D0%BC%D0%B8-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%D0%BC%D0%B8,article-34,/articles/work/model-library/34/,materialized
+33,Мы модельная библиотека №47 «РОДник».,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/33-%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0-%E2%84%9647-%C2%AB%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA%C2%BB,article-33,/articles/work/model-library/33/,materialized
+48,Кружки при Башкирской гимназии №122,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/48-%D0%BA%D1%80%D1%83%D0%B6%D0%BA%D0%B8-%D0%BF%D1%80%D0%B8-%D0%B1%D0%B0%D1%88%D0%BA%D0%B8%D1%80%D1%81%D0%BA%D0%BE%D0%B9-%D0%B3%D0%B8%D0%BC%D0%BD%D0%B0%D0%B7%D0%B8%D0%B8-%E2%84%96122,article-48,/articles/work/shaksha-leisure/48/,materialized
+47,Кружки при СОШ №78,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/47-%D0%BA%D1%80%D1%83%D0%B6%D0%BA%D0%B8-%D0%BF%D1%80%D0%B8-%D1%81%D0%BE%D1%88-%E2%84%9678,article-47,/articles/work/shaksha-leisure/47/,materialized
+46,Детско-юношеский центр «Виктория»,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/46-%D0%B4%D0%B5%D1%82%D1%81%D0%BA%D0%BE-%D1%8E%D0%BD%D0%BE%D1%88%D0%B5%D1%81%D0%BA%D0%B8%D0%B9-%D1%86%D0%B5%D0%BD%D1%82%D1%80-%C2%AB%D0%B2%D0%B8%D0%BA%D1%82%D0%BE%D1%80%D0%B8%D1%8F%C2%BB,article-46,/articles/work/shaksha-leisure/46/,materialized
+45,«Радуга»,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/45-%C2%AB%D1%80%D0%B0%D0%B4%D1%83%D0%B3%D0%B0%C2%BB,article-45,/articles/work/shaksha-leisure/45/,materialized
+31,Постановление,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5/31-%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5,article-31,/articles/work/decree/31/,materialized
+196,МАСТЕРМАЙНД «ЭКОИДЕЯ»,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8/2-uncategorised/196-%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%BC%D0%B0%D0%B9%D0%BD%D0%B4-%C2%AB%D1%8D%D0%BA%D0%BE%D0%B8%D0%B4%D0%B5%D1%8F%C2%BB,article-196,/articles/work/196/,materialized
+196,МАСТЕРМАЙНД «ЭКОИДЕЯ»,https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BF%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F-%D0%BA%D0%B0%D1%80%D1%82%D0%B0/2-uncategorised/196-%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%BC%D0%B0%D0%B9%D0%BD%D0%B4-%C2%AB%D1%8D%D0%BA%D0%BE%D0%B8%D0%B4%D0%B5%D1%8F%C2%BB,article-196,/articles/work/196/,alias
+32,Павлов родник,https://csdbf16.ufacsdb.ru/index.php/%D0%BF%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2-%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA/32-%D0%BF%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2-%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA,article-32,/articles/pavlov-spring/32/,materialized
+50,Военная проза 20 - го века,https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BB%D0%BB%D0%B5%D0%B3%D0%B0%D0%BC/50-%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BF%D1%80%D0%BE%D0%B7%D0%B0-20-%D0%B3%D0%BE-%D0%B2%D0%B5%D0%BA%D0%B0,article-50,/articles/for-colleagues/50/,materialized
+49,Волшебство пушкинских строк,https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BB%D0%BB%D0%B5%D0%B3%D0%B0%D0%BC/49-%D0%B2%D0%BE%D0%BB%D1%88%D0%B5%D0%B1%D1%81%D1%82%D0%B2%D0%BE-%D0%BF%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D1%85-%D1%81%D1%82%D1%80%D0%BE%D0%BA,article-49,/articles/for-colleagues/49/,materialized
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?limitstart=0,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=50,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=55,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=60,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=65,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=215,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=175,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=180,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=185,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=190,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=195,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=200,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=205,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=210,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=70,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=75,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=80,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=85,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=170,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=150,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=155,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=160,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=165,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=90,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=95,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=100,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=105,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=145,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=125,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=130,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=135,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=140,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=110,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=115,news-index,/news/,merged-index
+,Модельная детская библиотека №47,https://csdbf16.ufacsdb.ru/index.php/novosti?start=120,news-index,/news/,merged-index

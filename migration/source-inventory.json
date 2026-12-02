@@ -1,8 +1,8 @@
 {
   "source": "https://csdbf16.ufacsdb.ru/",
-  "inventory_status": "partial-current-crawl; not a complete historical export",
+  "inventory_status": "verified against publicly linked pages in this snapshot",
   "snapshot_pages": 293,
-  "candidate_article_count": 221,
+  "candidate_article_count": 236,
   "articles": [
     {
       "source_listing_order": 1,
@@ -5043,6 +5043,442 @@
       "http_status": 200,
       "extraction_status": "candidate-body-extracted",
       "migration_status": "materialized; candidate coverage only"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D1%80%D0%B5%D0%B6%D0%B8%D0%BC-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D1%80%D0%B5%D0%B6%D0%B8%D0%BC-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B",
+      "source_aliases": [],
+      "source_id": null,
+      "title": "Режим работы",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Режим работы"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Режим работы"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [],
+      "target_id": "hours",
+      "target_route": "/work/hours/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8",
+      "source_aliases": [],
+      "source_id": null,
+      "title": "Услуги",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Услуги"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Услуги"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [],
+      "target_id": "services",
+      "target_route": "/work/services/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BF%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F-%D0%BA%D0%B0%D1%80%D1%82%D0%B0",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BF%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F-%D0%BA%D0%B0%D1%80%D1%82%D0%B0",
+      "source_aliases": [],
+      "source_id": null,
+      "title": "Пушкинская карта",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Пушкинская карта"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Пушкинская карта"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "http://csdb.ufanet.ru/images/buy_ticket.png"
+      ],
+      "target_id": "pushkin-card",
+      "target_route": "/work/pushkin-card/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D1%8B",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D1%8B",
+      "source_aliases": [],
+      "source_id": null,
+      "title": "Контакты",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Контакты"
+      ],
+      "category_paths": [
+        [
+          "Контакты"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/noConflict.jpg"
+      ],
+      "target_id": "contacts",
+      "target_route": "/contacts/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/34-%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0-%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D0%B4%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D0%BC%D0%B8-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%D0%BC%D0%B8",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/34-%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0-%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D0%B4%D0%B5%D1%82%D1%81%D0%BA%D0%B8%D0%BC%D0%B8-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%D0%BC%D0%B8",
+      "source_aliases": [],
+      "source_id": "34",
+      "title": "Правила пользования детскими библиотеками",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Мы модельная библиотека"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Мы модельная библиотека"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/6%201.jpg",
+        "https://csdbf16.ufacsdb.ru/images/562.jpg",
+        "https://csdbf16.ufacsdb.ru/images/3.jpg",
+        "https://csdbf16.ufacsdb.ru/images/4.jpg"
+      ],
+      "target_id": "article-34",
+      "target_route": "/articles/work/model-library/34/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/33-%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0-%E2%84%9647-%C2%AB%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA%C2%BB",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0/33-%D0%BC%D1%8B-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D0%B1%D0%B8%D0%B1%D0%BB%D0%B8%D0%BE%D1%82%D0%B5%D0%BA%D0%B0-%E2%84%9647-%C2%AB%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA%C2%BB",
+      "source_aliases": [],
+      "source_id": "33",
+      "title": "Мы модельная библиотека №47 «РОДник».",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Мы модельная библиотека"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Мы модельная библиотека"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/1w.JPG",
+        "https://csdbf16.ufacsdb.ru/images/2w.JPG",
+        "https://csdbf16.ufacsdb.ru/images/3w.JPG",
+        "https://csdbf16.ufacsdb.ru/images/4w.JPG",
+        "https://csdbf16.ufacsdb.ru/images/5w.JPG",
+        "https://csdbf16.ufacsdb.ru/images/6w.JPG",
+        "https://csdbf16.ufacsdb.ru/images/7w.JPG",
+        "https://csdbf16.ufacsdb.ru/images/8w.JPG",
+        "https://csdbf16.ufacsdb.ru/images/9w.JPG",
+        "https://csdbf16.ufacsdb.ru/images/10w.JPG"
+      ],
+      "target_id": "article-33",
+      "target_route": "/articles/work/model-library/33/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/48-%D0%BA%D1%80%D1%83%D0%B6%D0%BA%D0%B8-%D0%BF%D1%80%D0%B8-%D0%B1%D0%B0%D1%88%D0%BA%D0%B8%D1%80%D1%81%D0%BA%D0%BE%D0%B9-%D0%B3%D0%B8%D0%BC%D0%BD%D0%B0%D0%B7%D0%B8%D0%B8-%E2%84%96122",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/48-%D0%BA%D1%80%D1%83%D0%B6%D0%BA%D0%B8-%D0%BF%D1%80%D0%B8-%D0%B1%D0%B0%D1%88%D0%BA%D0%B8%D1%80%D1%81%D0%BA%D0%BE%D0%B9-%D0%B3%D0%B8%D0%BC%D0%BD%D0%B0%D0%B7%D0%B8%D0%B8-%E2%84%96122",
+      "source_aliases": [],
+      "source_id": "48",
+      "title": "Кружки при Башкирской гимназии №122",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Досуг Шакши"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Досуг Шакши"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/35.png"
+      ],
+      "target_id": "article-48",
+      "target_route": "/articles/work/shaksha-leisure/48/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/47-%D0%BA%D1%80%D1%83%D0%B6%D0%BA%D0%B8-%D0%BF%D1%80%D0%B8-%D1%81%D0%BE%D1%88-%E2%84%9678",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/47-%D0%BA%D1%80%D1%83%D0%B6%D0%BA%D0%B8-%D0%BF%D1%80%D0%B8-%D1%81%D0%BE%D1%88-%E2%84%9678",
+      "source_aliases": [],
+      "source_id": "47",
+      "title": "Кружки при СОШ №78",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Досуг Шакши"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Досуг Шакши"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/33.png",
+        "https://csdbf16.ufacsdb.ru/images/34.png"
+      ],
+      "target_id": "article-47",
+      "target_route": "/articles/work/shaksha-leisure/47/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/46-%D0%B4%D0%B5%D1%82%D1%81%D0%BA%D0%BE-%D1%8E%D0%BD%D0%BE%D1%88%D0%B5%D1%81%D0%BA%D0%B8%D0%B9-%D1%86%D0%B5%D0%BD%D1%82%D1%80-%C2%AB%D0%B2%D0%B8%D0%BA%D1%82%D0%BE%D1%80%D0%B8%D1%8F%C2%BB",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/46-%D0%B4%D0%B5%D1%82%D1%81%D0%BA%D0%BE-%D1%8E%D0%BD%D0%BE%D1%88%D0%B5%D1%81%D0%BA%D0%B8%D0%B9-%D1%86%D0%B5%D0%BD%D1%82%D1%80-%C2%AB%D0%B2%D0%B8%D0%BA%D1%82%D0%BE%D1%80%D0%B8%D1%8F%C2%BB",
+      "source_aliases": [],
+      "source_id": "46",
+      "title": "Детско-юношеский центр «Виктория»",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Досуг Шакши"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Досуг Шакши"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/32.png"
+      ],
+      "target_id": "article-46",
+      "target_route": "/articles/work/shaksha-leisure/46/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/45-%C2%AB%D1%80%D0%B0%D0%B4%D1%83%D0%B3%D0%B0%C2%BB",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%B4%D0%BE%D1%81%D1%83%D0%B3%D0%B8-%D1%88%D0%B0%D0%BA%D1%88%D0%B8/45-%C2%AB%D1%80%D0%B0%D0%B4%D1%83%D0%B3%D0%B0%C2%BB",
+      "source_aliases": [],
+      "source_id": "45",
+      "title": "«Радуга»",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Досуг Шакши"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Досуг Шакши"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/30.png",
+        "https://csdbf16.ufacsdb.ru/images/31.png"
+      ],
+      "target_id": "article-45",
+      "target_route": "/articles/work/shaksha-leisure/45/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5/31-%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5/31-%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5",
+      "source_aliases": [],
+      "source_id": "31",
+      "title": "Постановление",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Информация о работе",
+        "Постановление"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Постановление"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/%20001.jpg",
+        "https://csdbf16.ufacsdb.ru/images/%20002.jpg",
+        "https://csdbf16.ufacsdb.ru/images/%20003.jpg",
+        "https://csdbf16.ufacsdb.ru/images/%20004.jpg",
+        "https://csdbf16.ufacsdb.ru/images/%20005.jpg",
+        "https://csdbf16.ufacsdb.ru/images/%20006.jpg",
+        "https://csdbf16.ufacsdb.ru/images/%20007.jpg",
+        "https://csdbf16.ufacsdb.ru/images/%20008.jpg",
+        "https://csdbf16.ufacsdb.ru/images/%20009.jpg"
+      ],
+      "target_id": "article-31",
+      "target_route": "/articles/work/decree/31/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8/2-uncategorised/196-%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%BC%D0%B0%D0%B9%D0%BD%D0%B4-%C2%AB%D1%8D%D0%BA%D0%BE%D0%B8%D0%B4%D0%B5%D1%8F%C2%BB",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8/2-uncategorised/196-%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%BC%D0%B0%D0%B9%D0%BD%D0%B4-%C2%AB%D1%8D%D0%BA%D0%BE%D0%B8%D0%B4%D0%B5%D1%8F%C2%BB",
+      "source_aliases": [
+        "https://csdbf16.ufacsdb.ru/index.php/%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F-%D0%BE-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B5/%D0%BF%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F-%D0%BA%D0%B0%D1%80%D1%82%D0%B0/2-uncategorised/196-%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%BC%D0%B0%D0%B9%D0%BD%D0%B4-%C2%AB%D1%8D%D0%BA%D0%BE%D0%B8%D0%B4%D0%B5%D1%8F%C2%BB"
+      ],
+      "source_id": "196",
+      "title": "МАСТЕРМАЙНД «ЭКОИДЕЯ»",
+      "date": null,
+      "category_ids": [
+        "2"
+      ],
+      "category_path": [
+        "Информация о работе"
+      ],
+      "category_paths": [
+        [
+          "Информация о работе",
+          "Услуги"
+        ],
+        [
+          "Информация о работе",
+          "Пушкинская карта"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "http://csdb.ufanet.ru/images/stories/09.04.2022/21.jpg"
+      ],
+      "target_id": "article-196",
+      "target_route": "/articles/work/196/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%BF%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2-%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA/32-%D0%BF%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2-%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%BF%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2-%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA/32-%D0%BF%D0%B0%D0%B2%D0%BB%D0%BE%D0%B2-%D1%80%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA",
+      "source_aliases": [],
+      "source_id": "32",
+      "title": "Павлов родник",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Павлов родник"
+      ],
+      "category_paths": [
+        [
+          "Павлов родник"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/%203.png",
+        "https://csdbf16.ufacsdb.ru/images/%201.png",
+        "https://csdbf16.ufacsdb.ru/images/%202.png",
+        "https://csdbf16.ufacsdb.ru/images/%204.png",
+        "https://csdbf16.ufacsdb.ru/images/%205.png",
+        "https://csdbf16.ufacsdb.ru/images/%206.png",
+        "https://csdbf16.ufacsdb.ru/images/%207.png",
+        "https://csdbf16.ufacsdb.ru/images/%208.png"
+      ],
+      "target_id": "article-32",
+      "target_route": "/articles/pavlov-spring/32/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BB%D0%BB%D0%B5%D0%B3%D0%B0%D0%BC/50-%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BF%D1%80%D0%BE%D0%B7%D0%B0-20-%D0%B3%D0%BE-%D0%B2%D0%B5%D0%BA%D0%B0",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BB%D0%BB%D0%B5%D0%B3%D0%B0%D0%BC/50-%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BF%D1%80%D0%BE%D0%B7%D0%B0-20-%D0%B3%D0%BE-%D0%B2%D0%B5%D0%BA%D0%B0",
+      "source_aliases": [],
+      "source_id": "50",
+      "title": "Военная проза 20 - го века",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Коллегам"
+      ],
+      "category_paths": [
+        [
+          "Коллегам"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/45.png",
+        "https://csdbf16.ufacsdb.ru/images/47.png",
+        "https://csdbf16.ufacsdb.ru/images/48.png"
+      ],
+      "target_id": "article-50",
+      "target_route": "/articles/for-colleagues/50/",
+      "http_status": 200,
+      "migration_status": "materialized"
+    },
+    {
+      "source_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BB%D0%BB%D0%B5%D0%B3%D0%B0%D0%BC/49-%D0%B2%D0%BE%D0%BB%D1%88%D0%B5%D0%B1%D1%81%D1%82%D0%B2%D0%BE-%D0%BF%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D1%85-%D1%81%D1%82%D1%80%D0%BE%D0%BA",
+      "canonical_url": "https://csdbf16.ufacsdb.ru/index.php/%D0%BA%D0%BE%D0%BB%D0%BB%D0%B5%D0%B3%D0%B0%D0%BC/49-%D0%B2%D0%BE%D0%BB%D1%88%D0%B5%D0%B1%D1%81%D1%82%D0%B2%D0%BE-%D0%BF%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D1%85-%D1%81%D1%82%D1%80%D0%BE%D0%BA",
+      "source_aliases": [],
+      "source_id": "49",
+      "title": "Волшебство пушкинских строк",
+      "date": null,
+      "category_ids": [],
+      "category_path": [
+        "Коллегам"
+      ],
+      "category_paths": [
+        [
+          "Коллегам"
+        ]
+      ],
+      "body_selector": ".item-page",
+      "image_urls": [
+        "https://csdbf16.ufacsdb.ru/images/38.png",
+        "https://csdbf16.ufacsdb.ru/images/39.png",
+        "https://csdbf16.ufacsdb.ru/images/40.png",
+        "https://csdbf16.ufacsdb.ru/images/41.png",
+        "https://csdbf16.ufacsdb.ru/images/42.png",
+        "https://csdbf16.ufacsdb.ru/images/44.png"
+      ],
+      "target_id": "article-49",
+      "target_route": "/articles/for-colleagues/49/",
+      "http_status": 200,
+      "migration_status": "materialized"
     }
   ]
 }
