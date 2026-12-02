@@ -2,9 +2,9 @@ catalog: https://cgdb.ufacsdb.ru/component/option,com_wrapper/Itemid,235/
 request: https://forms.yandex.ru/u/68cb943b49363926fd5c2e25/
 address: Уфа, ул. Олимпийская, 3а
 postal_code: '450077'
-phone: 267-20-44
+phone: +7(347)267-20-44
 tel: '+73472672044'
-email: ufacsdb@gmail.com
+email: ufacsdb@yandex.ru
 # При изменении координат обновите assets/images/library-map.webp.
 location:
   latitude: 54.776794
