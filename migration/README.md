@@ -43,6 +43,8 @@ bash migration/tools/check_site.sh 2026-12-02T00:00:00Z
 
 `clean_legacy_markup.py` работает на Python 3.12 с `markdown-it-py` из закреплённого `requirements.lock`. Он обрабатывает `.md`, `.md.j2` и `.html.j2` в `content/`. Скрипт убирает блоки `<style>`, атрибуты оформления и известные директивы Joomla `loadposition`, `loadmodule`, `loadmoduleid`. Он заменяет устаревшие теги или снимает их обёртки, сохраняя содержимое. Front Matter, Markdown-примеры кода, ссылки, Jinja, `alt` и размеры изображений сохраняются. Материализатор применяет ту же очистку при переносе из снимка.
 
+В тексте материалов `U+00A0`, `&nbsp;`, `&#160;` и `&#xA0;` заменяются обычным пробелом. Скрипт удаляет подтверждённые классы старых редакторов, включая `MsoNormal` и `mceVisualAid`, а также класс размещения `img-fulltext-right`. Остальные классы в том же атрибуте сохраняются.
+
 ```sh
 .venv/bin/python migration/scripts/clean_legacy_markup.py --write
 .venv/bin/python migration/scripts/clean_legacy_markup.py

@@ -40,3 +40,20 @@ class CleanLegacyMarkupTests(unittest.TestCase):
             clean_page(protected + '<p style="color: red">Текст</p>\n', markdown=True),
             protected + '<p>Текст</p>\n',
         )
+
+    def test_normalizes_nbsp_in_text_and_removes_only_legacy_classes(self):
+        source = (
+            '<div class="item-page"><p class="keep MsoNormal {{ theme }}">'
+            'Слово\u00a0к&nbsp;слову&#160;и&#xA0;ещё &amp;nbsp;</p>'
+            '<table class="mceVisualAid MsoNormalTable"><tr><td>'
+            '<span class="Apple-converted-space">\u00a0</span></td></tr></table></div>\n\n'
+            '`<p class="MsoNormal">A\u00a0B&nbsp;</p>`\n'
+        )
+        expected = (
+            '<div class="item-page"><p class="keep {{ theme }}">'
+            'Слово к слову и ещё &amp;nbsp;</p>'
+            '<table><tr><td><span> </span></td></tr></table></div>\n\n'
+            '`<p class="MsoNormal">A\u00a0B&nbsp;</p>`\n'
+        )
+        self.assertEqual(clean_page(source, markdown=True), expected)
+        self.assertEqual(clean_page(expected, markdown=True), expected)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import re
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -15,8 +16,15 @@ FRONT_MATTER = re.compile(r"\A---\n.*?\n---(?:\n|\Z)", re.DOTALL)
 JINJA = re.compile(r"\{\{.*?\}\}|\{%.*?%\}|\{#.*?#\}", re.DOTALL)
 CODE_SPAN = re.compile(r"(?<![`\\])(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
 TAG_NAME = re.compile(r"</?[^\s/>]+")
-ATTRIBUTE = re.compile(r"""\s+([^\s=/>]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?""")
-JOOMLA = re.compile(r"\{(?:loadposition|loadmodule(?:id)?)(?:\s+[^{}\r\n]+)?\}", re.IGNORECASE)
+ATTRIBUTE = re.compile(r"""\s+([^\s=/>]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?""")
+CLASS_TOKEN = re.compile(r"[^\t\n\f\r ]+")
+CLASS_SPACE = re.compile(r"[\t\n\f\r ]*")
+LEGACY_CLASSES = {
+    "msonormal", "msonormaltable", "msohyperlink", "mcevisualaid",
+    "apple-converted-space", "western", "img-fulltext-right",
+}
+NBSP_ENTITY = re.compile(r"&(?:nbsp|#0*160|#[xX]0*[aA]0);")
+LEGACY_TEXT = re.compile(r"\u00a0|\{(?:loadposition|loadmodule(?:id)?)(?:\s+[^{}\r\n]+)?\}", re.IGNORECASE)
 PRESENTATION = {"style", "font-size", "align", "valign", "bgcolor", "border", "cellpadding", "cellspacing"}
 TABLE_ELEMENTS = {"table", "col", "colgroup", "td", "th", "tr"}
 MODERN_TAG = {"acronym": "abbr", "center": "div", "font": "span", "strike": "s", "tt": "code"}
@@ -24,10 +32,11 @@ LEGACY_WRAPPERS = {"big", "blink", "legacy-widget", "marquee", "nobr"}
 
 
 class LegacyMarkup(HTMLParser):
-    def __init__(self, source: str) -> None:
+    def __init__(self, source: str, scan: str) -> None:
         super().__init__(convert_charrefs=False)
         self.source = source
-        self.line_starts = [0, *(match.end() for match in re.finditer("\n", source))]
+        self.scan = scan
+        self.line_starts = [0, *(match.end() for match in re.finditer("\n", scan))]
         self.edits: list[tuple[int, int, str]] = []
         self.style_start: int | None = None
 
@@ -62,22 +71,54 @@ class LegacyMarkup(HTMLParser):
             if (key in PRESENTATION or (tag in TABLE_ELEMENTS and key in {"width", "height"})
                     or (tag == "font" and key in {"size", "face", "color"})):
                 self.edits.append((start + attr.start(), start + attr.end(), ""))
+            elif key == "class" and attr[2]:
+                self.clean_classes(start, attr)
+
+    def clean_classes(self, start: int, attr: re.Match) -> None:
+        value_start, value_end = attr.span(2)
+        if attr[2][0] in {'"', "'"}:
+            value_start += 1
+            value_end -= 1
+        begin = start + value_start
+        end = start + value_end
+        tokens = list(CLASS_TOKEN.finditer(self.scan[begin:end]))
+        removed = [token for token in tokens if unescape(token[0]).lower() in LEGACY_CLASSES]
+        if not removed:
+            return
+        if len(removed) == len(tokens):
+            self.edits.append((start + attr.start(), start + attr.end(), ""))
+            return
+        value = self.source[begin:end]
+        for token in reversed(removed):
+            end_of_token = CLASS_SPACE.match(value, token.end()).end()
+            value = value[:token.start()] + value[end_of_token:]
+        self.edits.append((begin, end, value.strip("\t\n\f\r ")))
 
     def handle_endtag(self, tag):
         start = self.source_offset()
         if tag == "style" and self.style_start is not None:
-            self.edits.append((self.style_start, self.source.index(">", start) + 1, ""))
+            self.edits.append((self.style_start, self.scan.index(">", start) + 1, ""))
             self.style_start = None
         elif tag in LEGACY_WRAPPERS:
-            self.edits.append((start, self.source.index(">", start) + 1, ""))
+            self.edits.append((start, self.scan.index(">", start) + 1, ""))
         elif tag in MODERN_TAG:
-            name = TAG_NAME.match(self.source, start)
+            name = TAG_NAME.match(self.scan, start)
             self.edits.append((start + 2, name.end(), MODERN_TAG[tag]))
 
     def handle_data(self, data):
         if self.style_start is None:
             start = self.source_offset()
-            self.edits.extend((start + match.start(), start + match.end(), "") for match in JOOMLA.finditer(data))
+            for match in LEGACY_TEXT.finditer(data):
+                replacement = " " if match[0] == "\u00a0" else ""
+                self.edits.append((start + match.start(), start + match.end(), replacement))
+
+    def handle_entityref(self, name):
+        start = self.source_offset()
+        match = NBSP_ENTITY.match(self.scan, start)
+        if match:
+            self.edits.append((start, match.end(), " "))
+
+    handle_charref = handle_entityref
 
 
 def mask(match: re.Match) -> str:
@@ -94,7 +135,7 @@ def clean_markup(source: str, *, markdown: bool = False) -> str:
                 lines[start:end] = [re.sub(r"[^\n]", "_", line) for line in lines[start:end]]
         scan = CODE_SPAN.sub(mask, "".join(lines))
 
-    parser = LegacyMarkup(scan)
+    parser = LegacyMarkup(source, scan)
     parser.feed(scan)
     parser.close()
     if parser.style_start is not None:

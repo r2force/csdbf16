@@ -51,7 +51,7 @@ class MaterializeSnapshotTests(unittest.TestCase):
     def test_article_html_localizes_images_and_migrated_article_links(self):
         parser = materializer.TreeParser()
         parser.feed(
-            '<div class="item-page"><h2>Заголовок</h2><p style="font-size: 20pt">Текст\r\n'
+            '<div class="item-page"><h2>Заголовок</h2><p class="MsoNormal" style="font-size: 20pt">Текст&nbsp;статьи\r\n'
             '<a href="/index.php/novosti/124-example">другая статья</a></p>\r\n\r\n'
             '<p>Следующий абзац</p><img src="/images/photo.jpg" alt="Подпись">'
             '<div id="jb-sn"><a href="https://spam.example/">Вставка</a></div>'
@@ -75,6 +75,7 @@ class MaterializeSnapshotTests(unittest.TestCase):
         self.assertIn('alt="Подпись"', result)
         self.assertIn("Следующий абзац", result)
         self.assertIn("</p>\n<p>Следующий абзац</p>", result)
+        self.assertIn("<p>Текст статьи", result)
         self.assertNotIn("style=", result)
         self.assertNotIn("\r", result)
         self.assertNotIn("Заголовок", result)
