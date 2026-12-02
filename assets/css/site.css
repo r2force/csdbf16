@@ -308,6 +308,21 @@ button.email-reveal:hover { background: #ffedc8; }
 .map-attribution { position: absolute; right: 0; bottom: 0; max-width: 100%; padding: .15rem .6rem; border-start-start-radius: .75rem; background: rgb(255 255 255 / .9); font-size: .6875rem; text-align: right; }
 .map-attribution a:focus-visible { outline-offset: 0; }
 
+/* Home feedback survey */
+.home-feedback { background: rgb(94 214 176 / .22); }
+.feedback-grid { display: grid; gap: 2rem; align-items: center; }
+.feedback-card { position: relative; display: grid; gap: .9rem; padding: 1.75rem; background: white; }
+.feedback-card > .square-icon { background: var(--bubble); }
+.feedback-lead { font: 700 1.25rem/1.5 var(--display); }
+.feedback-card p:not(.feedback-lead) { color: rgb(74 47 39 / .8); font-weight: 600; }
+.feedback-link { align-self: start; max-width: 100%; overflow-wrap: anywhere; font-size: .9375rem; line-height: 1.35rem; text-align: center; }
+.feedback-qr { display: grid; gap: .75rem; justify-items: center; width: min(100%, 20rem); margin: 0; padding: 1.25rem; justify-self: center; rotate: 1.5deg; background: white; }
+.feedback-qr img { display: block; width: 100%; height: auto; border-radius: .75rem; image-rendering: pixelated; }
+.feedback-qr figcaption { color: var(--coral); font: 1.35rem/1.6 var(--hand); text-align: center; }
+@media (min-width: 1024px) {
+  .feedback-grid { grid-template-columns: minmax(0, 1fr) 22rem; }
+}
+
 .partner-links ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .625rem; }
 .partner-links li { flex: 0 1 8rem; }
 .partner-links a {
